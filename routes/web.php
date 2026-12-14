@@ -14,6 +14,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\SasPayController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SubscriptionController;
@@ -31,6 +32,12 @@ Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])
     ->middleware('throttle:whatsapp-webhook')
     ->withoutMiddleware(ValidateCsrfToken::class)
     ->name('webhooks.whatsapp');
+
+// Webhook SasPay (signature HMAC + horodatage, statut re-vérifié par l'API avant activation).
+Route::post('/webhooks/saspay', [SasPayController::class, 'webhook'])
+    ->middleware('throttle:saspay-webhook')
+    ->withoutMiddleware(ValidateCsrfToken::class)
+    ->name('webhooks.saspay');
 
 // Déclencheur externe protégé par jeton (alternative au cron Hostinger). Désactivé sans UPTIME_SYNC_TRIGGER_TOKEN.
 Route::post('/declencheur/synchronisation', SyncTriggerController::class)
@@ -108,6 +115,8 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::post('/abonnement/formule', [SubscriptionController::class, 'requestPlan'])->middleware('throttle:6,1')->name('subscription.request');
         Route::post('/abonnement/renouveler', [SubscriptionController::class, 'requestRenewal'])->middleware('throttle:6,1')->name('subscription.renew');
         Route::delete('/abonnement/demandes/{payment}', [SubscriptionController::class, 'cancelRequest'])->name('subscription.request.cancel');
+        Route::post('/abonnement/paiements/{payment}/saspay', [SasPayController::class, 'pay'])->middleware('throttle:6,1')->name('subscription.saspay.pay');
+        Route::get('/abonnement/paiements/{payment}/retour', [SasPayController::class, 'return'])->name('subscription.saspay.return');
 
         Route::get('/parametres', [SettingsController::class, 'index'])->name('settings.index');
         Route::put('/parametres/agence', [SettingsController::class, 'updateAgency'])->name('settings.agency');

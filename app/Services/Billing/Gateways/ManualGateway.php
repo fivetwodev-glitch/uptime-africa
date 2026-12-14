@@ -27,6 +27,11 @@ class ManualGateway implements PaymentGateway
         return true;
     }
 
+    public function isOnline(): bool
+    {
+        return false;
+    }
+
     public function checkoutUrl(Payment $payment): ?string
     {
         return null;

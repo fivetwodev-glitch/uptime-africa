@@ -12,8 +12,10 @@ use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Services\Billing\Gateways\GatewayRegistry;
+use App\Services\Billing\Gateways\GatewayResult;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -177,6 +179,42 @@ class SubscriptionManager
             }
             AuditLog::record('payment.'.$status->value, $payment, ['subscription_id' => $payment->subscription_id]);
         });
+    }
+
+    /**
+     * Résultat vérifié auprès d'un prestataire en ligne. Payé : activation via markPaid (même règle
+     * que la confirmation manuelle). Échoué : la demande reste ouverte et un nouveau paiement est possible.
+     */
+    public function applyGatewayResult(GatewayResult $result): ?Payment
+    {
+        $payment = Payment::withoutGlobalScopes()->find($result->paymentId);
+        if (! $payment) {
+            return null;
+        }
+
+        if ($result->status === PaymentStatus::Paid) {
+            if ($payment->status !== PaymentStatus::Pending && $payment->status !== PaymentStatus::Paid) {
+                // Payé chez le prestataire alors que la demande a été annulée : à traiter à la main (remboursement ou activation).
+                Log::channel('security')->critical('Paiement en ligne reçu pour une demande non ouverte.', [
+                    'payment_id' => $payment->id, 'status' => $payment->status->value, 'reference' => $result->providerReference,
+                ]);
+                AuditLog::record('payment.received_on_closed_request', $payment, ['reference' => $result->providerReference]);
+
+                return $payment;
+            }
+
+            return $this->markPaid($payment, $result->providerReference, $result->method, 'Confirmé par '.$payment->provider);
+        }
+
+        if ($result->status === PaymentStatus::Failed && $payment->status === PaymentStatus::Pending) {
+            $meta = $payment->metadata ?? [];
+            unset($meta['saspay_session_id'], $meta['saspay_checkout_url']);
+            $meta['last_failure_at'] = now()->toIso8601String();
+            $payment->forceFill(['metadata' => $meta])->save();
+            AuditLog::record('payment.attempt_failed', $payment, ['reference' => $result->providerReference]);
+        }
+
+        return $payment;
     }
 
     /** Changement de plan immédiat par le Super Admin, sans paiement ; l'échéance est conservée. */

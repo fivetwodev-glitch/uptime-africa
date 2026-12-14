@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use RuntimeException;
 
 /** Abonnement de l'agence : formule, limites, demandes de changement et de renouvellement, paiements. */
 class SubscriptionController extends Controller
@@ -36,6 +37,7 @@ class SubscriptionController extends Controller
             'payments' => Payment::with('subscription.plan:id,name')->latest('id')->limit(20)->get(),
             'pending' => Payment::with('subscription.plan:id,name')->where('status', PaymentStatus::Pending)->latest('id')->get(),
             'gateway' => app(GatewayRegistry::class)->default(),
+            'gateways' => app(GatewayRegistry::class),
             'supportEmail' => config('uptime.support_email'),
         ]);
     }
@@ -83,8 +85,14 @@ class SubscriptionController extends Controller
     private function afterRequest(Payment $payment, string $message): RedirectResponse
     {
         $gateway = app(GatewayRegistry::class)->get($payment->provider);
-        if ($url = $gateway->checkoutUrl($payment)) {
-            return redirect()->away($url);
+        if ($gateway->isOnline()) {
+            try {
+                return redirect()->away($gateway->checkoutUrl($payment));
+            } catch (RuntimeException $e) {
+                report($e);
+
+                return back()->with('status', $message.' Le paiement en ligne est momentanément indisponible : réessayez avec le bouton « Payer maintenant ».');
+            }
         }
 
         return back()->with('status', $message.' Le paiement en ligne n\'est pas encore disponible : l\'équipe Uptime Africa vous contacte pour le règlement, puis active la formule.');

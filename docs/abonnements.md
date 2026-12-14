@@ -53,21 +53,34 @@ Sans abonnement en cours (essai, actif, paiement en retard) : aucune création p
 
 Table `payments` : agence, abonnement, objet (souscription / renouvellement), montant FCFA, statut, prestataire, référence externe (unique par prestataire : anti-doublon), moyen, période couverte, auteur de la saisie.
 
-Aujourd'hui, seul le prestataire **`manual`** est actif : l'agence demande, l'équipe reçoit le règlement (Mobile Money, virement…) puis clique « Confirmer le paiement reçu » en saisissant la référence de transaction. Confirmation idempotente.
+Deux prestataires (`BILLING_GATEWAY`) :
 
-### Intégrer CinetPay ou PayDunya plus tard
+- **`manual`** (par défaut) : l'agence demande, l'équipe reçoit le règlement (Mobile Money, virement…) puis clique « Confirmer le paiement reçu » en saisissant la référence de transaction. Confirmation idempotente.
+- **`saspay`** : paiement en ligne (Mobile Money, carte) par la page hébergée SasPay. Utilisé seulement si `SASPAY_API_KEY` est défini ; sinon retour automatique à `manual`.
 
-Architecture prête (`app/Services/Billing/Gateways`) :
+### SasPay
 
-1. **Vérifier l'API officielle** du prestataire (documentation à jour, mode test, signature des notifications, statuts, devise XOF, frais).
-2. Écrire une classe qui implémente `PaymentGateway` :
-   - `checkoutUrl()` : initialise la transaction chez le prestataire et renvoie l'URL de paiement ;
-   - `handleWebhook()` : vérifie la signature **et** re-interroge l'API du prestataire avant de renvoyer un `GatewayResult`.
-3. La déclarer dans `config/billing.php` (`gateways`) et définir `BILLING_GATEWAY`.
-4. Identifiants dans le `.env` du serveur uniquement (jamais en base, jamais dans le navigateur).
-5. Ajouter la route de notification (POST, hors CSRF, limitée en débit) qui appelle `SubscriptionManager::markPaid` : la règle d'activation reste unique.
+Parcours :
 
-Rien n'a été codé pour CinetPay ou PayDunya : leurs API n'ont pas encore été vérifiées.
+1. L'agence choisit une formule (tarif validé) : un paiement `pending` est créé, puis `POST /checkout-sessions/` (montant en chaîne décimale `"15000.00"`, devise XOF, `metadata.uptime_payment_id`, `Idempotency-Key: uptime-checkout-<id>`). Le client est redirigé vers `checkout_url`. Le bouton « Payer maintenant » rouvre la même session.
+2. Activation **uniquement** après `GET /payments/{id}/verify/` = `SUCCESS`, avec devise XOF et montant au moins égal au prix. Cette vérification est faite par :
+   - le webhook `POST /webhooks/saspay` (signature `X-Webhook-Signature` = HMAC-SHA256 de `{X-Webhook-Timestamp}.{corps brut}`, 300 s maximum, sinon 401) ;
+   - la page de retour `/abonnement/paiements/{id}/retour` (la redirection seule ne prouve rien) ;
+   - la tâche `billing:saspay-reconcile`, toutes les 5 minutes, pour les sessions des dernières 48 h si un webhook se perd.
+3. Toutes passent par `SubscriptionManager::markPaid` : même règle d'activation, idempotente (un événement relivré ne fait rien).
+4. Échec (`FAILED`) : la demande reste ouverte, la session est oubliée et « Payer maintenant » en crée une nouvelle. Paiement reçu sur une demande annulée : alerte `critical` dans le journal de sécurité et action `payment.received_on_closed_request`, à traiter à la main.
+
+Mise en service (tableau de bord `app.saspay.me`, section Développeur) :
+
+1. Compte, KYC, marchand ; clé `sk_test_…` pour tester.
+2. Webhook vers `https://<domaine>/webhooks/saspay`, événements `transaction.success`, `transaction.failed` et `transaction.cancelled`. Copier le `signing_secret` tout de suite : il n'est affiché qu'une fois.
+3. Dans le `.env` du serveur : `BILLING_GATEWAY=saspay`, `SASPAY_API_KEY`, `SASPAY_WEBHOOK_SECRET`, `SASPAY_FEE_CHARGE_MODE` (`ADD_ON` : frais payés par le client), puis `php artisan config:cache`.
+4. `php artisan uptime:preflight` (section Paiements), un paiement de test, et un `webhook.test` envoyé depuis le tableau de bord.
+5. Passer à `sk_live_…` seulement après ces essais, avec un petit premier montant.
+
+**Non vérifié** : la spécification OpenAPI (`https://api.saspay.me/api-reference/openapi.json`) n'a pas pu être consultée pendant le développement. Le code suit le guide d'intégration SasPay. La forme exacte de `data` dans les webhooks et la réponse de `/checkout-sessions/{id}/status/` sont lues de façon tolérante (plusieurs noms de champs), et tout est re-vérifié par `/payments/{id}/verify/`. À contrôler lors du premier paiement en `sk_test_`.
+
+Les retraits (payouts) ne sont pas utilisés.
 
 ## Espace Super Admin (`/admin`)
 
