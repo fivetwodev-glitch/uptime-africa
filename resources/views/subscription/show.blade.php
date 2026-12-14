@@ -25,7 +25,7 @@
             {{ $request->subscription->plan->name }} · {{ Money::xof($request->amount_xof) }}.
             @php $online = $gateways->has($request->provider) && $gateways->get($request->provider)->isOnline(); @endphp
             @if ($online)
-                Réglez en ligne (Mobile Money ou carte) : la formule s'active dès la confirmation du paiement.
+                Réglez en ligne par Mobile Money (Wave, Orange, MTN, Moov…) : la formule s'active automatiquement dès la confirmation du paiement.
             @else
                 L'équipe Uptime Africa vous contacte pour le règlement{{ $supportEmail ? ' ('.$supportEmail.')' : '' }}, puis l'active.
             @endif

@@ -31,9 +31,12 @@ class ReconcileSasPay extends Command
         $paid = 0;
         Payment::withoutGlobalScopes()
             ->where('provider', $gateway->code())
-            ->where('status', PaymentStatus::Pending)
             ->whereNotNull('metadata->saspay_session_id')
-            ->where('created_at', '>=', now()->subHours(48))
+            // Demandes en attente, et demandes remplacées récemment dont l'ancien lien
+            // (valable 1 h chez SasPay) a pu être payé quand même.
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q->where('status', PaymentStatus::Pending)->where('created_at', '>=', now()->subHours(48)))
+                ->orWhere(fn ($q) => $q->where('status', PaymentStatus::Cancelled)->where('created_at', '>=', now()->subHours(2))))
             ->orderBy('id')
             ->limit((int) $this->option('limit'))
             ->get()

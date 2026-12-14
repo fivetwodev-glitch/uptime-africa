@@ -99,6 +99,40 @@ class SasPayTest extends InterfaceTestCase
         $this->assertSame('+2250707070707', SasPayGateway::phone('+225 07-07-07-07-07'));
     }
 
+    public function test_clicking_choose_twice_reuses_the_same_request_and_payment_link(): void
+    {
+        [$admin, $payment] = $this->pendingProPayment();
+        $pro = Plan::where('code', 'pro')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('subscription.request'), ['plan_id' => $pro->id, 'billing_period' => 'monthly'])
+            ->assertRedirect('https://pay.saspay.me/c/abc');
+
+        $this->assertSame(1, Payment::withoutGlobalScopes()->count());
+        $this->assertSame(PaymentStatus::Pending, $payment->refresh()->status);
+        Http::assertSentCount(1);
+    }
+
+    public function test_payment_on_a_replaced_request_still_activates_the_paid_plan_automatically(): void
+    {
+        [$admin, $payment] = $this->pendingProPayment();
+        // L'agence choisit ensuite Business : la demande Pro est remplacée…
+        $business = Plan::where('code', 'business')->firstOrFail();
+        $business->forceFill(['monthly_price_xof' => 40000, 'price_validated' => true])->save();
+        Http::fake([self::BASE.'/checkout-sessions/' => Http::response(['success' => true, 'data' => ['id' => 'cs_2', 'slug' => 'def', 'checkout_url' => 'https://pay.saspay.me/c/def']])]);
+        $this->actingAs($admin)->post(route('subscription.request'), ['plan_id' => $business->id, 'billing_period' => 'monthly']);
+        $this->assertSame(PaymentStatus::Cancelled, $payment->refresh()->status);
+
+        // … mais elle paie quand même l'ancien lien Pro : SasPay confirme.
+        Http::fake([self::BASE.'/payments/pay_9/verify/' => Http::response($this->verifyResponse('SUCCESS'))]);
+        $payload = ['event' => 'transaction.success', 'data' => ['id' => 'pay_9', 'metadata' => ['uptime_payment_id' => (string) $payment->id]]];
+        $this->signedWebhook($payload)->assertOk();
+
+        $this->assertSame(PaymentStatus::Paid, $payment->refresh()->status);
+        $active = Subscription::withoutGlobalScopes()->where('agency_id', $payment->agency_id)->where('status', 'active')->sole();
+        $this->assertSame('pro', $active->plan->code);
+        $this->assertSame(0, Payment::withoutGlobalScopes()->where('status', PaymentStatus::Pending->value)->count());
+    }
+
     public function test_verified_webhook_activates_the_plan_once(): void
     {
         [, $payment] = $this->pendingProPayment();
