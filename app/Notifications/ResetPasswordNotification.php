@@ -20,12 +20,12 @@ class ResetPasswordNotification extends ResetPassword implements ShouldQueue
         $minutes = config('auth.passwords.users.expire');
 
         return (new MailMessage)
-            ->subject('Réinitialisation de votre mot de passe Uptimeafrica')
+            ->subject('Réinitialisation de votre mot de passe Uptimaafrica')
             ->greeting('Bonjour '.$notifiable->name.',')
             ->line('Une demande de réinitialisation du mot de passe a été faite pour votre compte.')
             ->action('Choisir un nouveau mot de passe', $this->resetUrl($notifiable))
             ->line("Ce lien expire dans {$minutes} minutes et ne peut servir qu'une fois.")
             ->line('Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé.')
-            ->salutation('L\'équipe Uptimeafrica');
+            ->salutation('L\'équipe Uptimaafrica');
     }
 }

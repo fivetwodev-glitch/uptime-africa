@@ -27,7 +27,7 @@
             @if ($online)
                 Réglez en ligne par Mobile Money (Wave, Orange, MTN, Moov…) : la formule s'active automatiquement dès la confirmation du paiement.
             @else
-                L'équipe Uptimeafrica vous contacte pour le règlement{{ $supportEmail ? ' ('.$supportEmail.')' : '' }}, puis l'active.
+                L'équipe Uptimaafrica vous contacte pour le règlement{{ $supportEmail ? ' ('.$supportEmail.')' : '' }}, puis l'active.
             @endif
         </p>
         @if ($canManage)

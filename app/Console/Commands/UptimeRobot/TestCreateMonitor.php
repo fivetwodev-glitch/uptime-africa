@@ -38,7 +38,7 @@ class TestCreateMonitor extends Command
                 }
             }
 
-            $created = $client->createHttpMonitor('Uptimeafrica · test '.now()->format('Y-m-d H:i'), $url, max(30, (int) $this->option('interval')), 10);
+            $created = $client->createHttpMonitor('Uptimaafrica · test '.now()->format('Y-m-d H:i'), $url, max(30, (int) $this->option('interval')), 10);
             $id = (int) ($created['id'] ?? 0);
             if ($id === 0) {
                 $this->error('Réponse de création sans identifiant : création non confirmée.');
