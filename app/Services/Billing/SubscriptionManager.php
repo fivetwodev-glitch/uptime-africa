@@ -71,6 +71,17 @@ class SubscriptionManager
         }
 
         return DB::transaction(function () use ($agency, $plan, $period, $price) {
+            // Même demande déjà ouverte (double clic, retour arrière) : on la reprend,
+            // avec son lien de paiement, au lieu d'en créer une nouvelle.
+            $same = Subscription::withoutGlobalScopes()->where('agency_id', $agency->id)
+                ->where('status', SubscriptionStatus::Pending)->where('plan_id', $plan->id)
+                ->where('billing_period', $period->value)->where('price_xof', $price)->latest('id')->first();
+            $open = $same ? Payment::withoutGlobalScopes()->where('subscription_id', $same->id)
+                ->where('purpose', PaymentPurpose::Activation)->where('status', PaymentStatus::Pending)->first() : null;
+            if ($open) {
+                return $open;
+            }
+
             $this->cancelPendingRequests($agency);
 
             $subscription = $this->newSubscription($agency, $plan, $period, SubscriptionStatus::Pending, $price);
@@ -194,13 +205,13 @@ class SubscriptionManager
 
         if ($result->status === PaymentStatus::Paid) {
             if ($payment->status !== PaymentStatus::Pending && $payment->status !== PaymentStatus::Paid) {
-                // Payé chez le prestataire alors que la demande a été annulée : à traiter à la main (remboursement ou activation).
-                Log::channel('security')->critical('Paiement en ligne reçu pour une demande non ouverte.', [
+                // Payé (vérifié chez le prestataire) sur une demande remplacée ou annulée : le client a payé,
+                // il obtient l'offre payée, sans intervention. La demande est rouverte puis confirmée.
+                Log::channel('security')->warning('Paiement en ligne reçu pour une demande fermée : activation automatique.', [
                     'payment_id' => $payment->id, 'status' => $payment->status->value, 'reference' => $result->providerReference,
                 ]);
-                AuditLog::record('payment.received_on_closed_request', $payment, ['reference' => $result->providerReference]);
-
-                return $payment;
+                AuditLog::record('payment.received_on_closed_request', $payment, ['reference' => $result->providerReference, 'previous_status' => $payment->status->value]);
+                $payment = $this->reopen($payment);
             }
 
             return $this->markPaid($payment, $result->providerReference, $result->method, 'Confirmé par '.$payment->provider);
@@ -339,9 +350,31 @@ class SubscriptionManager
         }
     }
 
-    private function cancelPendingRequests(Agency $agency): void
+    /** Rouvre une demande fermée dont le paiement a été vérifié, pour qu'elle soit confirmée normalement. */
+    private function reopen(Payment $payment): Payment
+    {
+        return DB::transaction(function () use ($payment) {
+            $payment = Payment::withoutGlobalScopes()->lockForUpdate()->findOrFail($payment->id);
+            if ($payment->status === PaymentStatus::Pending || $payment->status === PaymentStatus::Paid) {
+                return $payment;
+            }
+
+            $subscription = Subscription::withoutGlobalScopes()->lockForUpdate()->findOrFail($payment->subscription_id);
+            if ($payment->purpose === PaymentPurpose::Activation) {
+                $agency = Agency::findOrFail($subscription->agency_id);
+                $this->cancelPendingRequests($agency, except: $subscription->id);
+                $subscription->forceFill(['status' => SubscriptionStatus::Pending, 'cancelled_at' => null, 'ends_at' => null])->save();
+            }
+            $payment->forceFill(['status' => PaymentStatus::Pending])->save();
+
+            return $payment;
+        });
+    }
+
+    private function cancelPendingRequests(Agency $agency, ?int $except = null): void
     {
         Subscription::withoutGlobalScopes()->where('agency_id', $agency->id)->where('status', SubscriptionStatus::Pending)
+            ->when($except, fn ($q) => $q->whereKeyNot($except))
             ->each(function (Subscription $pending) {
                 Payment::withoutGlobalScopes()->where('subscription_id', $pending->id)->where('status', PaymentStatus::Pending)
                     ->update(['status' => PaymentStatus::Cancelled->value, 'updated_at' => now()]);
