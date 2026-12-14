@@ -98,6 +98,17 @@ class Preflight extends Command
             $this->check(false, 'WhatsApp désactivé : les alertes WhatsApp seront tracées « ignorées »', warning: true);
         }
 
+        $this->section('Paiements');
+        $gatewayCode = (string) config('billing.default_gateway', 'manual');
+        if ($gatewayCode === 'saspay') {
+            $key = trim((string) config('billing.saspay.api_key'));
+            $this->check($key !== '', 'SASPAY_API_KEY défini (sinon retour au paiement hors ligne)');
+            $this->check($key === '' || str_starts_with($key, 'sk_live_'), 'Clé SasPay de production (sk_live_) : une clé sk_test_ n\'encaisse rien de réel', warning: true);
+            $this->check(filled(config('billing.saspay.webhook_secret')), 'SASPAY_WEBHOOK_SECRET défini (webhook '.url('/webhooks/saspay').')');
+        } else {
+            $this->check(true, "Prestataire : $gatewayCode (règlement constaté par l'équipe)");
+        }
+
         if ($this->option('network')) {
             $this->section('Connexions sortantes');
             try {

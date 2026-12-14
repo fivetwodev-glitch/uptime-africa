@@ -32,5 +32,10 @@ if (config('uptime.uptimerobot.api_key')) {
 Schedule::command('notifications:prolonged')->everyFiveMinutes()->withoutOverlapping(10);
 Schedule::command('notifications:digest')->hourlyAt(2)->withoutOverlapping(30);
 
+// SasPay : rattrapage si un webhook se perd (sans effet tant que SASPAY_API_KEY est vide).
+if (config('billing.saspay.api_key')) {
+    Schedule::command('billing:saspay-reconcile')->everyFiveMinutes()->withoutOverlapping(10);
+}
+
 // Abonnements : fins d'essai, échéances et expirations.
 Schedule::command('subscriptions:check')->hourlyAt(5)->withoutOverlapping(30);

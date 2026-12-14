@@ -23,15 +23,26 @@
         <p>
             <strong>{{ $request->purpose->label() }} en attente de paiement</strong> :
             {{ $request->subscription->plan->name }} · {{ Money::xof($request->amount_xof) }}.
-            @if ($gateway->checkoutUrl($request) === null)
+            @php $online = $gateways->has($request->provider) && $gateways->get($request->provider)->isOnline(); @endphp
+            @if ($online)
+                Réglez en ligne (Mobile Money ou carte) : la formule s'active dès la confirmation du paiement.
+            @else
                 L'équipe Uptime Africa vous contacte pour le règlement{{ $supportEmail ? ' ('.$supportEmail.')' : '' }}, puis l'active.
             @endif
         </p>
         @if ($canManage)
+          <div class="flex flex-wrap gap-2">
+            @if ($online)
+                <form method="POST" action="{{ route('subscription.saspay.pay', $request) }}">
+                    @csrf
+                    <button type="submit" class="btn-primary btn-sm">Payer maintenant</button>
+                </form>
+            @endif
             <form method="POST" action="{{ route('subscription.request.cancel', $request) }}" data-confirm="Annuler cette demande ?">
                 @csrf @method('DELETE')
                 <button type="submit" class="btn-secondary btn-sm">Annuler la demande</button>
             </form>
+          </div>
         @endif
     </div>
 @endforeach
