@@ -47,6 +47,24 @@ class SasPayGateway implements PaymentGateway
         return true;
     }
 
+    /** Pays de la zone XOF (UEMOA) acceptés par SasPay pour un encaissement en FCFA. */
+    private const XOF_COUNTRIES = ['BJ', 'BF', 'CI', 'GW', 'ML', 'NE', 'SN', 'TG'];
+
+    public static function xofCountry(?string $code): ?string
+    {
+        $code = strtoupper(trim((string) $code));
+
+        return in_array($code, self::XOF_COUNTRIES, true) ? $code : null;
+    }
+
+    /** Numéro au format international (+225…), sinon rien : le client le saisira sur la page. */
+    public static function phone(?string $phone): ?string
+    {
+        $digits = preg_replace('/[^\d+]/', '', (string) $phone);
+
+        return preg_match('/^\+\d{8,15}$/', $digits) ? $digits : null;
+    }
+
     /** Crée une session de paiement hébergée et renvoie son URL (réutilisée si déjà créée). */
     public function checkoutUrl(Payment $payment): ?string
     {
@@ -61,8 +79,12 @@ class SasPayGateway implements PaymentGateway
             'amount' => self::decimal($payment->amount_xof),
             'currency' => 'XOF',
             'description' => 'Uptime Africa · '.($payment->subscription?->plan?->name ?? 'Abonnement').' · paiement n°'.$payment->id,
-            'customer_email' => $user?->email ?? $payment->agency?->email,
+            'customer_email' => $user?->email ?? $payment->agency?->contact_email,
             'customer_name' => $user?->name ?? $payment->agency?->name ?? 'Client Uptime Africa',
+            // Pays de l'agence : la page SasPay propose directement ses réseaux Mobile Money
+            // (sans ce champ, elle s'ouvre sur le premier pays de la liste).
+            'country' => self::xofCountry($payment->agency?->country_code),
+            'customer_phone' => self::phone($payment->agency?->contact_phone),
             'return_url' => route('subscription.saspay.return', $payment),
             'fee_charge_mode' => config('billing.saspay.fee_charge_mode'),
             'metadata' => ['uptime_payment_id' => (string) $payment->id],

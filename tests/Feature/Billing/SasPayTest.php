@@ -8,6 +8,7 @@ use App\Models\Agency;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\Billing\Gateways\SasPayGateway;
 use App\Services\Billing\PlanLimits;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
@@ -33,7 +34,7 @@ class SasPayTest extends InterfaceTestCase
     /** Agence en essai Starter, Pro au tarif validé ; renvoie [admin, paiement en attente]. */
     private function pendingProPayment(): array
     {
-        $agency = Agency::factory()->create();
+        $agency = Agency::factory()->create(['country_code' => 'bj', 'contact_phone' => '+229 97 50 50 50']);
         Subscription::withoutGlobalScopes()->where('agency_id', $agency->id)
             ->update(['plan_id' => Plan::where('code', 'starter')->value('id'), 'status' => SubscriptionStatus::Trialing->value]);
         app(PlanLimits::class)->forget($agency);
@@ -82,9 +83,20 @@ class SasPayTest extends InterfaceTestCase
                 && $request->hasHeader('Idempotency-Key', 'uptime-checkout-'.$payment->id)
                 && $request['amount'] === '15000.00'
                 && $request['currency'] === 'XOF'
+                && $request['country'] === 'BJ'
+                && $request['customer_phone'] === '+22997505050'
                 && $request['metadata']['uptime_payment_id'] === (string) $payment->id
                 && str_contains($request['return_url'], '/abonnement/paiements/'.$payment->id.'/retour');
         });
+    }
+
+    public function test_country_outside_xof_zone_or_local_phone_is_left_to_the_customer(): void
+    {
+        $this->assertNull(SasPayGateway::xofCountry('CM'));
+        $this->assertNull(SasPayGateway::xofCountry(null));
+        $this->assertSame('SN', SasPayGateway::xofCountry(' sn '));
+        $this->assertNull(SasPayGateway::phone('07 07 07 07'));
+        $this->assertSame('+2250707070707', SasPayGateway::phone('+225 07-07-07-07-07'));
     }
 
     public function test_verified_webhook_activates_the_plan_once(): void
