@@ -11,7 +11,7 @@
             Tous les sites de vos clients surveillés depuis <span class="text-electric-400">un seul tableau de bord</span>.
         </h1>
         <p class="mt-6 max-w-2xl text-lg text-slate-300">
-            Uptime Africa contrôle la disponibilité de vos sites, mesure leur temps de réponse
+            Uptimeafrica contrôle la disponibilité de vos sites, mesure leur temps de réponse
             et vous alerte par email et WhatsApp dès qu'un site tombe.
         </p>
         <div class="mt-10 flex flex-wrap gap-3">
@@ -27,7 +27,7 @@
 
 <section id="fonctionnalites" class="bg-white">
     <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <h2 class="text-3xl font-bold tracking-tight text-night-900">Ce que surveille Uptime Africa</h2>
+        <h2 class="text-3xl font-bold tracking-tight text-night-900">Ce que surveille Uptimeafrica</h2>
         <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ([
                 ['globe', 'Disponibilité', 'Contrôle régulier de chaque site et détection des interruptions.'],

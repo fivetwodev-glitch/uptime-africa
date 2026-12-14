@@ -17,7 +17,7 @@
     </table>
     @if ($alert->actionUrl)
         <p style="margin:24px 0 0;">
-            <a href="{{ $alert->actionUrl }}" style="display:inline-block;background:#2f6bff;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px;">Ouvrir dans Uptime Africa</a>
+            <a href="{{ $alert->actionUrl }}" style="display:inline-block;background:#2f6bff;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px;">Ouvrir dans Uptimeafrica</a>
         </p>
     @endif
 </x-mail-frame>

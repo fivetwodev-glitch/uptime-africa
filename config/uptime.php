@@ -3,7 +3,7 @@
 return [
 
     /*
-    | Paramètres métier d'Uptime Africa. Toutes les valeurs proviennent du .env.
+    | Paramètres métier d'Uptimeafrica. Toutes les valeurs proviennent du .env.
     */
 
     'currency' => env('UPTIME_CURRENCY', 'XOF'),

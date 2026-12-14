@@ -16,7 +16,7 @@
             <h2 class="max-w-md text-3xl leading-tight font-bold text-white">La disponibilité des sites de vos clients, sous contrôle.</h2>
             <p class="mt-4 max-w-md text-slate-300">Contrôles réguliers, incidents détaillés et alertes par email et WhatsApp, pour les agences d'Afrique francophone.</p>
         </div>
-        <p class="relative text-xs text-slate-500">© {{ date('Y') }} Uptime Africa</p>
+        <p class="relative text-xs text-slate-500">© {{ date('Y') }} Uptimeafrica</p>
     </div>
     <div class="flex items-center justify-center px-4 py-12 sm:px-8">
         <div class="w-full max-w-md">

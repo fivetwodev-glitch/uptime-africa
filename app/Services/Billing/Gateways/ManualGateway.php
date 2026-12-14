@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 /**
  * Paiement hors ligne (virement, Mobile Money reçu sur le compte de l'entreprise) :
- * l'équipe Uptime Africa constate la réception et enregistre le paiement dans
+ * l'équipe Uptimeafrica constate la réception et enregistre le paiement dans
  * l'espace Super Admin. Seul prestataire actif tant qu'aucune API n'est intégrée.
  */
 class ManualGateway implements PaymentGateway

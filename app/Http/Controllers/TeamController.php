@@ -55,7 +55,7 @@ class TeamController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:191', Rule::unique('users')],
             'role' => ['required', Rule::in($this->assignableRoles())],
-        ], ['email.unique' => 'Cette adresse est déjà utilisée par un compte Uptime Africa.'], ['role' => 'rôle']);
+        ], ['email.unique' => 'Cette adresse est déjà utilisée par un compte Uptimeafrica.'], ['role' => 'rôle']);
 
         app(PlanLimits::class)->ensureCanAdd($actor->agency_id, 'users', 'email');
 

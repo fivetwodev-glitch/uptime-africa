@@ -12,7 +12,7 @@ use App\Models\Site;
 use Throwable;
 
 /**
- * Lien entre les sites Uptime Africa et les moniteurs du compte UptimeRobot central.
+ * Lien entre les sites Uptimeafrica et les moniteurs du compte UptimeRobot central.
  *
  * Doublons évités à trois niveaux :
  * 1. même URL dans une agence : contrainte unique (agency_id, url_hash) ;
@@ -124,7 +124,7 @@ class UptimeRobotMonitors
         $this->apply($site, $monitor);
     }
 
-    /** Répercute nom, URL, intervalle et délai sur un moniteur créé par Uptime Africa. */
+    /** Répercute nom, URL, intervalle et délai sur un moniteur créé par Uptimeafrica. */
     public function pushSettings(Site $site): void
     {
         if (! $this->isLinked($site) || ! $site->external_managed) {
@@ -146,7 +146,7 @@ class UptimeRobotMonitors
         }
     }
 
-    /** Supprime à distance uniquement un moniteur créé par Uptime Africa. */
+    /** Supprime à distance uniquement un moniteur créé par Uptimeafrica. */
     public function deleteRemote(Site $site): void
     {
         if ($this->isLinked($site) && $site->external_managed) {

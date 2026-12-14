@@ -95,6 +95,6 @@ class SubscriptionController extends Controller
             }
         }
 
-        return back()->with('status', $message.' Le paiement en ligne n\'est pas encore disponible : l\'équipe Uptime Africa vous contacte pour le règlement, puis active la formule.');
+        return back()->with('status', $message.' Le paiement en ligne n\'est pas encore disponible : l\'équipe Uptimeafrica vous contacte pour le règlement, puis active la formule.');
     }
 }

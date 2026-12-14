@@ -39,7 +39,7 @@
 
     <footer class="border-t border-slate-200 bg-white">
         <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:justify-between sm:px-6">
-            <span>© {{ date('Y') }} Uptime Africa</span>
+            <span>© {{ date('Y') }} Uptimeafrica</span>
             <span>Surveillance de sites web pour l'Afrique francophone</span>
         </div>
     </footer>
