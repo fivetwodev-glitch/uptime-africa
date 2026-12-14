@@ -34,6 +34,8 @@ Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])
     ->name('webhooks.whatsapp');
 
 // Webhook SasPay (signature HMAC + horodatage, statut re-vérifié par l'API avant activation).
+// Vérification de l'URL par SasPay (GET/HEAD) : simple accusé de réception.
+Route::get('/webhooks/saspay', fn () => response('', 200))->middleware('throttle:saspay-webhook');
 Route::post('/webhooks/saspay', [SasPayController::class, 'webhook'])
     ->middleware('throttle:saspay-webhook')
     ->withoutMiddleware(ValidateCsrfToken::class)

@@ -113,6 +113,20 @@ class SasPayTest extends InterfaceTestCase
         $this->assertSame(PaymentStatus::Pending, $payment->fresh()->status);
     }
 
+    public function test_saspay_url_check_gets_200_without_processing_anything(): void
+    {
+        config(['billing.saspay.webhook_secret' => '']);
+        [, $payment] = $this->pendingProPayment();
+
+        $this->get('/webhooks/saspay')->assertOk();
+        $this->postJson('/webhooks/saspay', ['event' => 'webhook.test'])->assertOk();
+        $this->postJson('/webhooks/saspay', [])->assertOk();
+        // Un événement de transaction reste refusé sans signature valide.
+        $this->postJson('/webhooks/saspay', ['event' => 'transaction.success', 'data' => ['id' => 'pay_9', 'metadata' => ['uptime_payment_id' => (string) $payment->id]]])->assertStatus(401);
+
+        $this->assertSame(PaymentStatus::Pending, $payment->refresh()->status);
+    }
+
     public function test_webhook_claiming_success_is_not_trusted_without_api_verification(): void
     {
         [, $payment] = $this->pendingProPayment();

@@ -84,15 +84,18 @@ class SasPayGateway implements PaymentGateway
 
     public function handleWebhook(Request $request): ?GatewayResult
     {
+        // Un événement qui ne concerne pas une transaction (test de l'URL par SasPay
+        // à la création du webhook, ping…) ne déclenche aucun traitement : on répond
+        // 200 sans rien lire, même avant que le secret soit connu.
+        $event = (string) ($request->header('X-Webhook-Event') ?: $request->input('event'));
+        if (! in_array($event, ['transaction.success', 'transaction.failed', 'transaction.cancelled'], true)) {
+            return null;
+        }
+
         if (! $this->signatureIsValid($request)) {
             Log::channel('security')->warning('Webhook SasPay : signature ou horodatage invalide.', ['ip' => $request->ip()]);
 
             throw new InvalidWebhookSignature;
-        }
-
-        $event = (string) ($request->header('X-Webhook-Event') ?: $request->input('event'));
-        if (! in_array($event, ['transaction.success', 'transaction.failed', 'transaction.cancelled'], true)) {
-            return null;
         }
 
         $data = (array) $request->input('data', []);
