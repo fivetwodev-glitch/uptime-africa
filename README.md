@@ -3,11 +3,9 @@
 Plateforme SaaS de surveillance de sites web pour les agences web, freelances et entreprises
 d'Afrique francophone. Interface en français, montants en FCFA (XOF).
 
-> **Statut : phase 2 (interface + authentification).** Base de données, isolation multi-agences,
-> authentification complète (inscription, connexion, mot de passe oublié, invitations, 3 rôles)
-> et interface (8 pages) sont en place. Le moteur de contrôles
-> et l'envoi des alertes arrivent à la phase suivante : d'ici là, les pages de mesures affichent
-> des états vides explicites (voir [docs/interface.md](docs/interface.md)).
+> **Statut : phases 1, 2, 4 et 6 faites.** Base de données, isolation multi-agences, authentification,
+> interface (8 pages), statuts UptimeRobot v3 (incident après 2 échecs consécutifs) et alertes
+> e-mail + WhatsApp. Restent : abonnements FCFA (phase 7) et administration/2FA (phase 8).
 
 ## Stack
 
@@ -112,7 +110,8 @@ Détail de chaque variable : [docs/configuration.md](docs/configuration.md).
 - [Erreurs et journalisation](docs/erreurs-et-journaux.md)
 - [Sécurité, rôles et authentification](docs/securite.md)
 - [Intégration UptimeRobot v3](docs/uptimerobot.md)
-- [Déploiement Hostinger](docs/deploiement-hostinger.md) (pas encore exécuté)
+- [Déploiement Hostinger](docs/deploiement-hostinger.md) (Business Web Hosting, branche `production`)
+- [Alertes WhatsApp](docs/whatsapp.md)
 
 ## Règles du projet
 

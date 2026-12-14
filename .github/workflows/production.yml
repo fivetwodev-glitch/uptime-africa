@@ -1,0 +1,43 @@
+name: Branche production (Hostinger)
+
+# Après chaque push sur main : compile les assets (public/build, ignoré par git)
+# et publie le tout sur la branche « production », que le serveur Hostinger récupère
+# avec deploy/hostinger/deploy.sh. Aucun secret n'est utilisé ni publié.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: production-branch
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Compilation des assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publication sur la branche production
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B production
+          git add -f public/build
+          git commit -m "Build de production depuis ${GITHUB_SHA::7}"
+          git push --force origin production

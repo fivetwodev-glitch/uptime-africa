@@ -1,5 +1,5 @@
-# Tâche cron unique à créer dans hPanel > Avancé > Tâches Cron (toutes les minutes).
-# Remplacer <utilisateur> et le chemin par ceux de votre compte Hostinger.
-# Le binaire PHP exact (ex. /usr/bin/php ou /opt/alt/php83/usr/bin/php) est indiqué dans hPanel.
+# Tâche cron unique à créer dans hPanel > Avancé > Tâches Cron, fréquence « chaque minute ».
+# Remplacer u123456789 et domaine.com par votre utilisateur et votre domaine Hostinger.
+# Le binaire PHP 8.3 exact est indiqué dans hPanel (ex. /usr/bin/php ou /opt/alt/php83/usr/bin/php).
 
-* * * * * cd /home/<utilisateur>/uptime-africa && php artisan schedule:run >> /dev/null 2>&1
+cd /home/u123456789/domains/domaine.com/uptime-africa && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
