@@ -56,7 +56,8 @@ git clone https://github.com/fivetwodev-glitch/uptime-africa.git
 cd uptime-africa
 tar xzf ~/build.tgz && rm ~/build.tgz
 php -v                            # doit afficher 8.3 ; sinon utiliser le chemin PHP 8.3 indiqué dans hPanel
-composer2 install --no-dev --optimize-autoloader --no-interaction   # ou « composer » s'il est en v2
+composer2 install --no-dev --optimize-autoloader --no-interaction --no-scripts   # ou « composer » s'il est en v2
+php artisan package:discover      # proc_open est désactivé sur Hostinger : les scripts Composer ne peuvent pas tourner
 ```
 Dépôt privé : utiliser une clé de déploiement GitHub en lecture seule (Settings > Deploy keys).
 
@@ -91,7 +92,7 @@ ln -s uptime-africa/public public_html
 Vérifier : `https://votre-domaine.com` affiche la page d'accueil ; `https://votre-domaine.com/.env` répond 404.
 
 ### Étape 8 — tâches cron
-hPanel > **Avancé > Tâches Cron** > « Personnalisé », coller les 2 lignes de `deploy/hostinger/cron.txt` (chemin adapté). Après 2 minutes :
+hPanel > **Avancé > Tâches Cron** > « Personnalisé », coller les 2 lignes de `deploy/hostinger/cron.txt` (chemin adapté). Le cron appelle `php artisan uptime:cron` et non `schedule:run` : Hostinger désactive `proc_open` (ainsi que `exec` et `symlink`) en ligne de commande, et `schedule:run` en a besoin pour lancer chaque tâche. `uptime:cron` exécute les mêmes tâches dans le même processus, en respectant `withoutOverlapping` et le mode maintenance. Après 2 minutes :
 ```bash
 php artisan schedule:list
 tail storage/logs/laravel-$(date +%F).log
@@ -188,7 +189,7 @@ Le compte UptimeRobot gratuit est limité à **50 moniteurs** : au-delà, la cr�
 | Page sans style | `public/build` absent | renvoyer les assets (étape 2) |
 | « 419 Page expirée » | session expirée ou `APP_URL`/HTTPS incohérent | `APP_URL` en https, `SESSION_SECURE_COOKIE=true`, SSL actif |
 | Boucle de redirection | « Forcer HTTPS » + proxy | désactiver le double forçage, garder celui de hPanel |
-| Statuts figés | cron arrêté | hPanel > Tâches Cron ; `php artisan schedule:run` à la main ; preflight « Dernier passage du cron » |
+| Statuts figés | cron arrêté | hPanel > Tâches Cron ; `php artisan uptime:cron` à la main ; preflight « Dernier passage du cron » |
 | Aucun email | `QUEUE_RUN_FROM_SCHEDULER=false`, SMTP refusé | preflight ; `php artisan queue:work --stop-when-empty` ; Notifications > Historique (erreur affichée) |
 | « Moniteur introuvable » | moniteur supprimé chez UptimeRobot | page du site > Synchroniser (le recrée) |
 | « URL différente chez UptimeRobot » | modification non répercutée | réenregistrer le site (le moniteur est mis à jour) |

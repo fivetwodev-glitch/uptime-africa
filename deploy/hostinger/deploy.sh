@@ -23,7 +23,9 @@ bash deploy/hostinger/backup.sh
 trap '"$PHP_BIN" artisan up' EXIT
 
 git pull --ff-only
-"$PHP_BIN" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
+# proc_open est désactivé sur Hostinger : les scripts Composer échouent, on lance package:discover nous-mêmes.
+"$PHP_BIN" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction --no-scripts
+"$PHP_BIN" artisan package:discover --ansi
 "$PHP_BIN" artisan migrate --force
 "$PHP_BIN" artisan optimize:clear
 "$PHP_BIN" artisan config:cache
