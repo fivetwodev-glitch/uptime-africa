@@ -18,6 +18,16 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString("frame-ancestors 'none'", $response->headers->get('Content-Security-Policy'));
     }
 
+    public function test_payment_forms_may_redirect_to_the_saspay_checkout_only_when_saspay_is_set_up(): void
+    {
+        config(['billing.saspay.api_key' => '']);
+        $this->assertStringContainsString("form-action 'self'", $this->get('/')->headers->get('Content-Security-Policy'));
+        $this->assertStringNotContainsString('saspay', $this->get('/')->headers->get('Content-Security-Policy'));
+
+        config(['billing.saspay.api_key' => 'sk_test_123']);
+        $this->assertStringContainsString("form-action 'self' https://*.saspay.me", $this->get('/')->headers->get('Content-Security-Policy'));
+    }
+
     public function test_php_version_is_not_disclosed_and_storage_is_not_served(): void
     {
         $this->get('/')->assertHeaderMissing('X-Powered-By');
