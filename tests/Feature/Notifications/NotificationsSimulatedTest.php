@@ -299,7 +299,7 @@ class NotificationsSimulatedTest extends InterfaceTestCase
         $this->actingAs($collab)->put(route('notifications.settings'), ['digest' => 'daily'])->assertForbidden();
 
         $this->actingAs($admin)->post(route('notifications.channels.test', $email))->assertSessionHas('status');
-        Mail::assertSent(AlertMail::class, fn (AlertMail $m) => $m->hasTo('ops@agence.ci') && $m->content->subject === 'Test de notification Uptime Africa');
+        Mail::assertSent(AlertMail::class, fn (AlertMail $m) => $m->hasTo('ops@agence.ci') && $m->content->subject === 'Test de notification Uptimeafrica');
 
         // WhatsApp non configuré : échec honnête, jamais « envoyé ».
         $this->actingAs($admin)->post(route('notifications.channels.test', $whatsapp))->assertSessionHas('error', fn ($m) => str_contains($m, 'pas configuré'));

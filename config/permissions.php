@@ -30,7 +30,7 @@ return [
     'roles' => [
         'super_admin' => [
             'name' => 'Super administrateur',
-            'description' => 'Équipe Uptime Africa. N\'appartient à aucune agence.',
+            'description' => 'Équipe Uptimeafrica. N\'appartient à aucune agence.',
             'permissions' => ['*'],
         ],
         'admin' => [

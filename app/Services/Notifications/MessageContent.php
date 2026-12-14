@@ -108,7 +108,7 @@ final class MessageContent
         $name = $agency?->name ?? config('app.name');
 
         return new self(
-            subject: 'Test de notification Uptime Africa',
+            subject: 'Test de notification Uptimeafrica',
             headline: 'Votre configuration fonctionne',
             tone: 'info',
             intro: "Ce message de test confirme que ce destinataire recevra les alertes de l'agence {$name}.",
