@@ -7,6 +7,8 @@ use App\Models\Client;
 use App\Models\Incident;
 use App\Models\NotificationChannel;
 use App\Models\Site;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 
@@ -86,6 +88,56 @@ class ManagementActionsTest extends InterfaceTestCase
         }
         $this->post(route('sites.store'), $this->validSite($client, ['url' => 'https://autre.ci', 'interval_minutes' => 3]))
             ->assertSessionHasErrors('interval_minutes');
+    }
+
+    public function test_site_typed_on_a_phone_without_scheme_or_with_capitals_is_accepted(): void
+    {
+        $user = $this->userFor();
+        $client = Client::factory()->create(['agency_id' => $user->agency_id]);
+        $this->actingAs($user);
+
+        $this->post(route('sites.store'), $this->validSite($client, ['url' => ' Boutique.Exemple.ci ']))->assertSessionHasNoErrors();
+        $this->assertSame('https://boutique.exemple.ci', Site::withoutGlobalScopes()->where('agency_id', $user->agency_id)->value('url'));
+
+        // Même site saisi autrement : reconnu comme doublon.
+        $this->post(route('sites.store'), $this->validSite($client, ['url' => 'HTTPS://BOUTIQUE.EXEMPLE.CI/']))->assertSessionHasErrors('url');
+    }
+
+    public function test_site_form_lists_errors_at_the_top(): void
+    {
+        $user = $this->userFor();
+        $client = Client::factory()->create(['agency_id' => $user->agency_id]);
+        $this->actingAs($user);
+
+        $this->from(route('sites.create'))
+            ->followingRedirects()
+            ->post(route('sites.store'), $this->validSite($client, ['url' => 'http://127.0.0.1', 'name' => '']))
+            ->assertSee('Le site n\'a pas été enregistré', false)
+            ->assertSee('data-form-errors', false);
+    }
+
+    public function test_expired_session_sends_back_to_the_form_with_the_input(): void
+    {
+        $user = $this->userFor();
+        $client = Client::factory()->create(['agency_id' => $user->agency_id]);
+        $this->actingAs($user);
+
+        $this->withMiddleware()->app->instance(ValidateCsrfToken::class, new class extends ValidateCsrfToken
+        {
+            public function __construct() {}
+
+            public function handle($request, \Closure $next)
+            {
+                throw new TokenMismatchException;
+            }
+        });
+
+        $this->from(route('sites.create'))
+            ->post(route('sites.store'), $this->validSite($client, ['name' => 'Boutique mobile']))
+            ->assertRedirect(route('sites.create'))
+            ->assertSessionHasErrors('session')
+            ->assertSessionHasInput('name', 'Boutique mobile');
+        $this->assertSame(0, Site::withoutGlobalScopes()->count());
     }
 
     public function test_site_search_and_filters(): void

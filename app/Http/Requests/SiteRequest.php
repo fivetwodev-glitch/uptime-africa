@@ -25,7 +25,7 @@ class SiteRequest extends FormRequest
         $codes = trim((string) $this->input('expected_status_codes'));
 
         $this->merge([
-            'url' => trim((string) $this->input('url')),
+            'url' => self::normalizeUrl((string) $this->input('url')),
             'expected_status_codes' => $codes === '' ? null : array_values(array_map(fn ($code) => ctype_digit($code) ? (int) $code : $code, array_filter(array_map('trim', explode(',', $codes)), 'strlen'))),
             'external_monitor_id' => $this->input('external_monitor_id') ?: null,
         ]);
@@ -97,6 +97,29 @@ class SiteRequest extends FormRequest
             'external_monitor_id.unique' => 'Ce moniteur externe est déjà rattaché à un site.',
             'interval_minutes.in' => 'Intervalle non autorisé (minimum :min minutes).',
         ];
+    }
+
+    /**
+     * Saisie mobile : « monsite.ci » ou « www.monsite.ci » sans schéma devient
+     * « https://monsite.ci » ; schéma et domaine passent en minuscules
+     * (majuscule automatique des claviers de téléphone).
+     */
+    public static function normalizeUrl(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return $url;
+        }
+
+        if (! preg_match('#^[a-z][a-z0-9+.-]*://#i', $url)) {
+            $url = 'https://'.ltrim($url, '/');
+        }
+
+        return preg_replace_callback(
+            '#^([a-z][a-z0-9+.-]*)://([^/?\#]*)#i',
+            fn ($m) => strtolower($m[1]).'://'.(str_contains($m[2], '@') ? $m[2] : strtolower($m[2])),
+            $url,
+        );
     }
 
     /** @return list<int> */

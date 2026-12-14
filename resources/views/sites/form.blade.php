@@ -35,6 +35,17 @@
     @if ($editing) @method('PUT') @endif
 
     <div class="space-y-5 p-5 sm:p-6">
+        @if ($errors->any())
+            <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert" tabindex="-1" data-form-errors>
+                <p class="font-semibold">Le site n'a pas été enregistré. À corriger :</p>
+                <ul class="mt-1 space-y-0.5">
+                    @foreach ($errors->all() as $message)
+                        <li>• {{ $message }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="grid gap-5 sm:grid-cols-2">
             <x-field name="name" label="Nom du site" :value="$site->name" required maxlength="120" placeholder="Boutique en ligne"/>
             <div>
@@ -50,7 +61,8 @@
         </div>
 
         <x-field name="url" label="Adresse (URL)" type="url" :value="$site->url" required placeholder="https://www.exemple.ci"
-                 hint="Adresse publique en http ou https. Les adresses internes ou privées sont refusées."/>
+                 inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="url"
+                 hint="Adresse publique, par exemple www.exemple.ci (https:// est ajouté automatiquement). Les adresses internes ou privées sont refusées."/>
 
         <div class="grid gap-5 sm:grid-cols-3">
             <div>

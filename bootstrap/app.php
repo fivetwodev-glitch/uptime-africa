@@ -11,6 +11,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -57,6 +58,29 @@ return Application::configure(basePath: dirname(__DIR__))
                 'status' => $e->status,
                 'message' => $e->userMessage,
             ], $e->status);
+        });
+
+        // Session expirée (page restée ouverte longtemps, fréquent sur téléphone) :
+        // on renvoie au formulaire avec la saisie conservée au lieu de la page 419.
+        // (Laravel la convertit en HttpException 419 avant ces rappels.)
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
+            if ($e->getStatusCode() !== 419 || ! $e->getPrevious() instanceof TokenMismatchException) {
+                return null;
+            }
+
+            Log::channel('security')->info('Formulaire refusé : session expirée (419).', [
+                'user_id' => $request->user()?->id,
+                'path' => $request->path(),
+                'ip' => $request->ip(),
+            ]);
+
+            if ($request->expectsJson() || $request->isMethod('GET')) {
+                return null;
+            }
+
+            return redirect()->back()
+                ->withInput($request->except(['_token', 'password', 'password_confirmation', 'current_password']))
+                ->withErrors(['session' => 'Votre session avait expiré. Vérifiez les informations puis renvoyez le formulaire.']);
         });
 
         // Refus d'autorisation : tracés dans le journal de sécurité (non rapportés par défaut).
