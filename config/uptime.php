@@ -44,9 +44,18 @@ return [
 
     'whatsapp' => [
         'enabled' => (bool) env('WHATSAPP_ENABLED', false),
-        'api_version' => env('WHATSAPP_API_VERSION', 'v21.0'),
+        'api_version' => env('WHATSAPP_API_VERSION', 'v27.0'),
+        'base_url' => 'https://graph.facebook.com',
         'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        // Jeton d'accès Meta : serveur uniquement, jamais en base, jamais journalisé.
         'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
+        'timeout_seconds' => (int) env('WHATSAPP_TIMEOUT', 15),
+        // Modèles « utility » approuvés dans le Gestionnaire WhatsApp (paramètres nommés).
+        'templates' => [
+            'incident_opened' => env('WHATSAPP_TEMPLATE_INCIDENT_OPENED', 'ua_site_hors_ligne'),
+            'incident_resolved' => env('WHATSAPP_TEMPLATE_INCIDENT_RESOLVED', 'ua_site_retabli'),
+        ],
+        'template_language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'fr'),
     ],
 
     /*

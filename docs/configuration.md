@@ -21,8 +21,11 @@ disparaissent après `php artisan config:cache` en production).
 | `HEARTBEAT_URL` | vide | URL de la sonde externe pinguée chaque minute |
 | `QUEUE_RUN_FROM_SCHEDULER` | `false` | `true` sur Hostinger (pas de worker permanent) |
 | `QUEUE_MAX_TIME` | `50` | Durée max de vidage de la file par minute (s) |
-| `WHATSAPP_ENABLED` | `false` | Active l'envoi WhatsApp (phase 6) |
+| `WHATSAPP_ENABLED` | `false` | Active l'envoi WhatsApp (voir [whatsapp.md](whatsapp.md)) |
+| `WHATSAPP_API_VERSION` | `v27.0` | Version de l'API Graph de Meta |
 | `WHATSAPP_PHONE_NUMBER_ID` / `WHATSAPP_ACCESS_TOKEN` | vide | Identifiants Meta, serveur uniquement |
+| `WHATSAPP_TEMPLATE_INCIDENT_OPENED` / `WHATSAPP_TEMPLATE_INCIDENT_RESOLVED` | `ua_site_hors_ligne` / `ua_site_retabli` | Noms des modèles approuvés |
+| `WHATSAPP_TEMPLATE_LANGUAGE` | `fr` | Langue des modèles |
 | `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_NAME` | vide | Administrateur général créé par `db:seed` |
 
 ## Développement vs production

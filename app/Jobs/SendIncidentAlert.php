@@ -2,11 +2,15 @@
 
 namespace App\Jobs;
 
+use App\Enums\ChannelType;
 use App\Enums\NotificationEvent;
 use App\Enums\NotificationStatus;
 use App\Mail\IncidentAlertMail;
 use App\Models\Incident;
 use App\Models\NotificationLog;
+use App\Services\WhatsApp\WhatsAppClient;
+use App\Services\WhatsApp\WhatsAppException;
+use App\Support\Format;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -52,6 +56,12 @@ class SendIncidentAlert implements ShouldQueue
 
         $log->attempts++;
 
+        if ($log->channel_type === ChannelType::WhatsApp) {
+            $this->sendWhatsApp($log, $incident);
+
+            return;
+        }
+
         try {
             $sent = Mail::to($log->recipient)->send(new IncidentAlertMail($incident, $log->event));
             $log->provider_message_id = $sent?->getMessageId() ? mb_substr($sent->getMessageId(), 0, 191) : null;
@@ -64,6 +74,34 @@ class SendIncidentAlert implements ShouldQueue
             Log::warning('Alerte e-mail non envoyée', ['notification_log_id' => $log->id, 'attempt' => $log->attempts, 'error' => class_basename($e)]);
 
             throw $e; // la file réessaie selon $tries / $backoff
+        }
+    }
+
+    private function sendWhatsApp(NotificationLog $log, Incident $incident): void
+    {
+        $opened = $log->event === NotificationEvent::IncidentOpened;
+        $site = $incident->site;
+        $parameters = $opened
+            ? ['site' => $site->name, 'url' => $site->url, 'debut' => Format::datetime($incident->started_at), 'cause' => $incident->description ?: 'non précisée']
+            : ['site' => $site->name, 'url' => $site->url, 'duree' => Format::duration($incident->duration_seconds)];
+        $template = (string) config('uptime.whatsapp.templates.'.($opened ? 'incident_opened' : 'incident_resolved'));
+
+        try {
+            $log->provider_message_id = mb_substr(app(WhatsAppClient::class)->sendTemplate($log->recipient, $template, $parameters), 0, 191);
+            $log->error_message = null;
+            $log->sent_at = now();
+            $this->finish($log, NotificationStatus::Sent);
+        } catch (WhatsAppException $e) {
+            if (! $e->retryable) {
+                $this->finish($log, NotificationStatus::Failed, $e->getMessage());
+
+                return; // numéro, modèle ou jeton à corriger : inutile de réessayer
+            }
+
+            $log->error_message = mb_substr($e->getMessage(), 0, 500);
+            $log->saveQuietly();
+
+            throw $e;
         }
     }
 

@@ -10,6 +10,7 @@ use App\Models\Incident;
 use App\Models\NotificationChannel;
 use App\Models\NotificationLog;
 use App\Models\NotificationPreference;
+use App\Services\WhatsApp\WhatsAppClient;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -74,13 +75,15 @@ class IncidentAlerts
         return $queued;
     }
 
-    /** Canaux actifs de l'agence de l'incident. WhatsApp attendra la phase 6. */
+    /** Canaux actifs de l'agence ; WhatsApp seulement si l'envoi est configuré sur le serveur. */
     private function channels(Incident $incident)
     {
+        $types = WhatsAppClient::isConfigured() ? [ChannelType::Email, ChannelType::WhatsApp] : [ChannelType::Email];
+
         return NotificationChannel::withoutGlobalScopes()
             ->where('agency_id', $incident->agency_id)
             ->where('is_active', true)
-            ->where('type', ChannelType::Email)
+            ->whereIn('type', $types)
             ->orderBy('id')
             ->get();
     }

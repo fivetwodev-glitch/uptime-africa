@@ -88,4 +88,4 @@ Hostinger : même commandes via SSH ; la synchronisation tourne via le cron uniq
 - Préférences par canal : la préférence propre au site l'emporte sur « tous les sites » ; `notify_on_down`, `notify_on_recovery`, `delay_minutes` (alerte ignorée si le site revient avant la fin du délai).
 - Chaque envoi est une ligne de `notification_logs` (anti-doublon par incident, canal et événement), envoyée par le job `SendIncidentAlert` : 3 essais (1 min puis 5 min), statut `sent`, `failed` ou `skipped` avec un message en français.
 - Un échec d'envoi n'interrompt jamais la synchronisation. Sur Hostinger, la file est vidée chaque minute par le planificateur (`QUEUE_RUN_FROM_SCHEDULER=true`) ; SMTP : boîte mail Hostinger (`.env.production.example`).
-- WhatsApp : phase 6.
+- WhatsApp : mêmes règles, par modèles approuvés ([whatsapp.md](whatsapp.md)).

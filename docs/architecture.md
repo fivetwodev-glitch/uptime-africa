@@ -39,6 +39,6 @@ Tests : `tests/Feature/TenantIsolationTest.php`.
 | 3 | Moteur de contrôles concurrent | À faire |
 | 4 | Incidents + alertes email | **Fait** (statuts UptimeRobot, incident après 2 échecs consécutifs, alertes e-mail ouverture/résolution) |
 | 5 | Tableau de bord, historique, agrégats, purge | À faire |
-| 6 | WhatsApp (API Cloud Meta) | À faire |
+| 6 | WhatsApp (API Cloud Meta) | **Fait** : alertes par modèles approuvés, voir [whatsapp.md](whatsapp.md) |
 | 7 | Abonnements FCFA | À faire |
 | 8 | Administration, 2FA, durcissement | À faire |
