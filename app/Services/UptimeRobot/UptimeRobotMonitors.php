@@ -11,6 +11,7 @@ use App\Enums\SyncStatus;
 use App\Models\AuditLog;
 use App\Models\Incident;
 use App\Models\Site;
+use App\Services\Notifications\IncidentAlerts;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -36,7 +37,10 @@ class UptimeRobotMonitors
         'STARTED' => SiteStatus::Unknown,
     ];
 
-    public function __construct(private readonly UptimeRobotClient $client) {}
+    public function __construct(
+        private readonly UptimeRobotClient $client,
+        private readonly IncidentAlerts $alerts,
+    ) {}
 
     public function configured(): bool
     {
@@ -232,6 +236,13 @@ class UptimeRobotMonitors
             $site->status = self::STATUS_MAP[$remoteStatus];
         }
 
+        // Échecs consécutifs : un incident n'est ouvert qu'après N synchronisations « hors ligne ».
+        if ($site->status === SiteStatus::Down) {
+            $site->consecutive_failures = min(65535, (int) $site->consecutive_failures + 1);
+        } elseif ($site->status === SiteStatus::Up) {
+            $site->consecutive_failures = 0;
+        }
+
         $site->sync_status = SyncStatus::Synced;
         $site->sync_error = $remoteStatus === 'PAUSED' && $site->monitoring_status === MonitoringStatus::Active
             ? 'Le moniteur est en pause chez UptimeRobot alors que la surveillance est active ici.'
@@ -246,7 +257,9 @@ class UptimeRobotMonitors
     {
         $open = Incident::withoutGlobalScopes()->where('site_id', $site->id)->whereNull('resolved_at')->first();
 
-        if ($site->status === SiteStatus::Down && $open === null) {
+        $threshold = max(1, (int) config('uptime.monitoring.failures_before_incident'));
+
+        if ($site->status === SiteStatus::Down && $open === null && $site->consecutive_failures >= $threshold) {
             $last = is_array($monitor['lastIncident'] ?? null) ? $monitor['lastIncident'] : [];
             $startedAt = isset($last['startedAt']) && is_string($last['startedAt']) ? rescue(fn () => Carbon::parse($last['startedAt']), report: false) : null;
 
@@ -256,13 +269,18 @@ class UptimeRobotMonitors
                 'status' => IncidentStatus::Open,
                 'started_at' => $startedAt && $startedAt->isPast() ? $startedAt : now(),
                 'description' => 'Panne signalée par UptimeRobot'.(is_string($last['reason'] ?? null) && $last['reason'] !== '' ? ' : '.$last['reason'] : '.'),
-                'confirmed_failures' => 1,
+                'confirmed_failures' => $site->consecutive_failures,
             ]);
             $incident->agency_id = $site->agency_id;
             $incident->save();
+            $this->alerts->opened($incident);
+        } elseif ($site->status === SiteStatus::Down && $open !== null) {
+            $open->confirmed_failures = $site->consecutive_failures;
+            $open->save();
         } elseif ($site->status === SiteStatus::Up && $open !== null && $previous !== SiteStatus::Up) {
             $open->status = IncidentStatus::Resolved;
             $open->resolve(now());
+            $this->alerts->resolved($open);
         }
     }
 

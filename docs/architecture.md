@@ -37,7 +37,7 @@ Tests : `tests/Feature/TenantIsolationTest.php`.
 | 1 | Fondations : schéma complet, rôles/permissions, multi-agences, erreurs, logs, CI | **Fait** — reste : authentification |
 | 2 | Clients & sites, validations, anti-SSRF, quotas | À faire |
 | 3 | Moteur de contrôles concurrent | À faire |
-| 4 | Incidents + alertes email | À faire |
+| 4 | Incidents + alertes email | **Fait** (statuts UptimeRobot, incident après 2 échecs consécutifs, alertes e-mail ouverture/résolution) |
 | 5 | Tableau de bord, historique, agrégats, purge | À faire |
 | 6 | WhatsApp (API Cloud Meta) | À faire |
 | 7 | Abonnements FCFA | À faire |

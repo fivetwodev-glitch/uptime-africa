@@ -35,7 +35,7 @@ Authentification : `Authorization: Bearer <clé>`.
 | UptimeRobot | Uptime Africa |
 |---|---|
 | `UP` | En ligne (incident ouvert → résolu) |
-| `DOWN` | Hors ligne (incident ouvert, raison de `lastIncident`) |
+| `DOWN` | Hors ligne ; incident ouvert après `MONITOR_FAILURES_BEFORE_INCIDENT` synchronisations consécutives hors ligne (défaut 2), raison de `lastIncident` |
 | `LOOKS_DOWN` | Dégradé |
 | `STARTED` | Inconnu (premier contrôle en cours) |
 | `PAUSED` | statut inchangé ; alerte si la surveillance est active ici |
@@ -81,3 +81,11 @@ php artisan uptimerobot:sync
 `test-create` refuse si l'URL est déjà surveillée, crée le moniteur, le relit par `GET /monitors/{id}` et affiche les champs retournés par l'API. `--delete` le supprime ensuite. Intervalle par défaut 300 s (`--interval=` pour un plan payant).
 
 Hostinger : même commandes via SSH ; la synchronisation tourne via le cron unique `schedule:run`.
+
+## Alertes e-mail (phase 4)
+
+- Ouverture d'un incident → e-mail « [Hors ligne] » à chaque canal e-mail actif de l'agence ; résolution → « [Rétabli] », seulement si la panne avait été annoncée sur ce canal.
+- Préférences par canal : la préférence propre au site l'emporte sur « tous les sites » ; `notify_on_down`, `notify_on_recovery`, `delay_minutes` (alerte ignorée si le site revient avant la fin du délai).
+- Chaque envoi est une ligne de `notification_logs` (anti-doublon par incident, canal et événement), envoyée par le job `SendIncidentAlert` : 3 essais (1 min puis 5 min), statut `sent`, `failed` ou `skipped` avec un message en français.
+- Un échec d'envoi n'interrompt jamais la synchronisation. Sur Hostinger, la file est vidée chaque minute par le planificateur (`QUEUE_RUN_FROM_SCHEDULER=true`) ; SMTP : boîte mail Hostinger (`.env.production.example`).
+- WhatsApp : phase 6.

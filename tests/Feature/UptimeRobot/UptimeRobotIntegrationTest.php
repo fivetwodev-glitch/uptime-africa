@@ -208,6 +208,7 @@ class UptimeRobotIntegrationTest extends InterfaceTestCase
         Http::fakeSequence(self::API.'/monitors*')
             ->push($this->page([$this->monitor(1, 'https://a.exemple.ci', 'DOWN', ['lastIncident' => ['id' => '9', 'status' => 'STARTED', 'cause' => 503, 'reason' => 'Service Unavailable', 'startedAt' => now()->subMinutes(4)->toIso8601String(), 'duration' => 240]])], self::API.'/monitors?cursor=1&limit=200'))
             ->push($this->page([$this->monitor(2, 'https://b.exemple.ci', 'LOOKS_DOWN')]))
+            ->push($this->page([$this->monitor(1, 'https://a.exemple.ci', 'DOWN', ['lastIncident' => ['id' => '9', 'status' => 'STARTED', 'cause' => 503, 'reason' => 'Service Unavailable', 'startedAt' => now()->subMinutes(9)->toIso8601String(), 'duration' => 540]]), $this->monitor(2, 'https://b.exemple.ci', 'LOOKS_DOWN')]))
             ->push($this->page([$this->monitor(1, 'https://a.exemple.ci', 'UP'), $this->monitor(2, 'https://b.exemple.ci', 'UP')]));
 
         $this->artisan('uptimerobot:sync')->expectsOutputToContain('2 moniteur(s) lus')->assertSuccessful();
@@ -216,6 +217,12 @@ class UptimeRobotIntegrationTest extends InterfaceTestCase
         $this->assertSame('down', $a->fresh()->status->value);
         $this->assertSame('degraded', $b->fresh()->status->value);
         $this->assertSame(SyncStatus::Failed, $gone->fresh()->sync_status);
+        // Un seul échec : pas encore d'incident (2 échecs consécutifs requis).
+        $this->assertSame(1, $a->fresh()->consecutive_failures);
+        $this->assertSame(0, Incident::withoutGlobalScopes()->where('site_id', $a->id)->count());
+
+        $this->artisan('uptimerobot:sync')->assertSuccessful();
+        $this->assertSame(2, $a->fresh()->consecutive_failures);
         $incident = Incident::withoutGlobalScopes()->where('site_id', $a->id)->sole();
         $this->assertNull($incident->resolved_at);
         $this->assertStringContainsString('Service Unavailable', $incident->description);
@@ -223,6 +230,7 @@ class UptimeRobotIntegrationTest extends InterfaceTestCase
 
         $this->artisan('uptimerobot:sync')->assertSuccessful();
         $this->assertSame('up', $a->fresh()->status->value);
+        $this->assertSame(0, $a->fresh()->consecutive_failures);
         $this->assertNotNull($incident->fresh()->resolved_at);
     }
 
