@@ -40,7 +40,7 @@ Authentification : `Authorization: Bearer <clé>`.
 
 | Mode | Mise en place | Remarque |
 |---|---|---|
-| Cron Hostinger (recommandé) | `* * * * * cd ~/uptime-africa && php artisan schedule:run >> /dev/null 2>&1` | `uptimerobot:sync` est appelé chaque minute ; le moteur n'interroge l'API que toutes les `UPTIMEROBOT_SYNC_EVERY` minutes. |
+| Cron Hostinger (recommandé) | `* * * * * cd ~/uptime-africa && php artisan uptime:cron >> /dev/null 2>&1` | `uptimerobot:sync` est appelé chaque minute ; le moteur n'interroge l'API que toutes les `UPTIMEROBOT_SYNC_EVERY` minutes. |
 | Service externe (si pas de cron) | `POST https://<domaine>/declencheur/synchronisation` avec `Authorization: Bearer <UPTIME_SYNC_TRIGGER_TOKEN>` | Désactivé (404) sans jeton de 32+ caractères ; 4 appels/min max ; jeton invalide journalisé (canal security). |
 | Manuel | Boutons « Synchroniser UptimeRobot » (liste des sites, agence), « Synchroniser » (fiche site), « Synchroniser maintenant » (super admin) | Ignore l'espacement, pas le verrou. |
 
@@ -130,4 +130,4 @@ php artisan uptimerobot:sync
 
 `test-create` refuse si l'URL est déjà surveillée, crée le moniteur, le relit par `GET /monitors/{id}` et affiche les champs retournés par l'API. `--delete` le supprime ensuite. Intervalle par défaut 300 s (`--interval=` pour un plan payant).
 
-Hostinger : même commandes via SSH ; la synchronisation tourne via le cron unique `schedule:run`.
+Hostinger : même commandes via SSH ; la synchronisation tourne via le cron unique `uptime:cron`.

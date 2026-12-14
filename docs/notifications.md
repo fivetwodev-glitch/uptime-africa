@@ -125,7 +125,7 @@ Chaque POST est vérifié par `X-Hub-Signature-256` (HMAC-SHA256 avec l'App secr
 
 ## Planification (cron Hostinger)
 
-Le cron `schedule:run` (chaque minute) lance aussi :
+Le cron `uptime:cron` (chaque minute) lance aussi :
 
 - `queue:work --stop-when-empty` (envoi des notifications) ;
 - `notifications:prolonged` toutes les 5 minutes ;

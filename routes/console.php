@@ -4,7 +4,8 @@ use Illuminate\Support\Facades\Schedule;
 
 /*
 | Planification. En production (Hostinger), un seul cron par minute :
-|   * * * * * cd /chemin/uptime-africa && php artisan schedule:run >> /dev/null 2>&1
+|   * * * * * cd /chemin/uptime-africa && php artisan uptime:cron >> /dev/null 2>&1
+| (pas schedule:run : Hostinger désactive proc_open, voir RunScheduleInline)
 | En local : php artisan schedule:work
 */
 

@@ -9,7 +9,7 @@ Document de référence complet : « Uptime Africa — Architecture technique v1
 | Contrainte | Conséquence dans le code |
 | --- | --- |
 | Pas de processus permanent | `queue:work --stop-when-empty --max-time=50` lancé par le planificateur (`QUEUE_RUN_FROM_SCHEDULER=true`) |
-| Cron (exemple officiel : chaque minute) | Un seul cron : `php artisan schedule:run` |
+| Cron (exemple officiel : chaque minute) | Un seul cron : `php artisan uptime:cron` (planificateur sans proc_open, désactivé sur Hostinger) |
 | PHP max 360 s (Premium/Business) | Cycle de contrôles borné à `MONITOR_CYCLE_BUDGET` (50 s) |
 | Base MySQL 3 Go max | Contrôles bruts conservés `MONITOR_RAW_RETENTION_DAYS` jours + table `daily_stats` |
 | Un seul point de contrôle | Incident ouvert après `MONITOR_FAILURES_BEFORE_INCIDENT` échecs consécutifs |

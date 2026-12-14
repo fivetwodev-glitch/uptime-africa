@@ -2,8 +2,10 @@
 # Remplacer <chemin> par le dossier du projet, ex. /home/u123456789/domains/votre-domaine.com/uptime-africa
 # Remplacer php par le binaire PHP 8.3 indiqué dans hPanel si « php -v » en SSH n'affiche pas 8.3 (chemin exact dans hPanel).
 
-# 1. Planificateur Laravel, chaque minute (synchronisation, file d'envoi, abonnements, résumés).
-* * * * * cd <chemin> && php artisan schedule:run >> /dev/null 2>&1
+# 1. Planificateur, chaque minute (synchronisation, file d'envoi, abonnements, résumés).
+#    Hostinger désactive proc_open en ligne de commande : « schedule:run » ne peut pas lancer ses tâches.
+#    « uptime:cron » exécute les mêmes tâches planifiées dans le même processus.
+* * * * * cd <chemin> && php artisan uptime:cron >> /dev/null 2>&1
 
 # 2. Sauvegarde de la base, chaque nuit à 2 h 30.
 30 2 * * * cd <chemin> && bash deploy/hostinger/backup.sh >> storage/logs/backup.log 2>&1
