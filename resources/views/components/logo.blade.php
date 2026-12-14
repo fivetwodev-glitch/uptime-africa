@@ -6,6 +6,6 @@
         <path d="M8 17h4.2l2.3-5.5 3.2 9 2.3-5.5H24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <span class="text-[15px] leading-none font-extrabold tracking-[0.08em] {{ $dark ? 'text-white' : 'text-night-900' }}">
-        UPTIME<span class="{{ $dark ? 'text-electric-400' : 'text-electric-500' }}">AFRICA</span>
+        UPTIMA<span class="{{ $dark ? 'text-electric-400' : 'text-electric-500' }}">AFRICA</span>
     </span>
 </span>

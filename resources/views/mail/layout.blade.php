@@ -1,4 +1,4 @@
-{{-- Gabarit email aux couleurs d'Uptimeafrica : bleu nuit #0a1733, bleu électrique #2f6bff. Styles en ligne (clients mail). --}}
+{{-- Gabarit email aux couleurs d'Uptimaafrica : bleu nuit #0a1733, bleu électrique #2f6bff. Styles en ligne (clients mail). --}}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -13,7 +13,7 @@
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;">
             <tr>
                 <td style="background:#0a1733;padding:20px 28px;">
-                    <span style="font-size:20px;font-weight:700;color:#ffffff;letter-spacing:.3px;">Uptime<span style="color:#2f6bff;">africa</span></span>
+                    <span style="font-size:20px;font-weight:700;color:#ffffff;letter-spacing:.3px;">Uptima<span style="color:#2f6bff;">africa</span></span>
                 </td>
             </tr>
             @isset($banner)

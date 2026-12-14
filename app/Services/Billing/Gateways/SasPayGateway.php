@@ -78,9 +78,9 @@ class SasPayGateway implements PaymentGateway
         $body = array_filter([
             'amount' => self::decimal($payment->amount_xof),
             'currency' => 'XOF',
-            'description' => 'Uptimeafrica · '.($payment->subscription?->plan?->name ?? 'Abonnement').' · paiement n°'.$payment->id,
+            'description' => 'Uptimaafrica · '.($payment->subscription?->plan?->name ?? 'Abonnement').' · paiement n°'.$payment->id,
             'customer_email' => $user?->email ?? $payment->agency?->contact_email,
-            'customer_name' => $user?->name ?? $payment->agency?->name ?? 'Client Uptimeafrica',
+            'customer_name' => $user?->name ?? $payment->agency?->name ?? 'Client Uptimaafrica',
             // Pays de l'agence : la page SasPay propose directement ses réseaux Mobile Money
             // (sans ce champ, elle s'ouvre sur le premier pays de la liste).
             'country' => self::xofCountry($payment->agency?->country_code),

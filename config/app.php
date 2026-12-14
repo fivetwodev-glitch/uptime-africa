@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Uptimeafrica'),
+    'name' => env('APP_NAME', 'Uptimaafrica'),
 
     /*
     |--------------------------------------------------------------------------

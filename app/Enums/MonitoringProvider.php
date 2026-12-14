@@ -30,7 +30,7 @@ enum MonitoringProvider: string
     public function label(): string
     {
         return match ($this) {
-            self::Internal => 'Moteur Uptimeafrica',
+            self::Internal => 'Moteur Uptimaafrica',
             self::UptimeRobot => 'UptimeRobot',
             self::BetterStack => 'Better Stack',
             self::Other => 'Autre fournisseur',
