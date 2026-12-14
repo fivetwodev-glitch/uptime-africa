@@ -9,7 +9,7 @@
 @if ($errors->any())<div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">{{ $errors->first() }}</div>@endif
 
 <section class="card mb-6">
-    <div class="card-header"><h2 class="card-title">Paiements en attente ({{ $pendingPayments->count() }})</h2></div>
+    <div class="card-header"><h2 class="card-title">Demandes en cours ({{ $pendingPayments->count() }})</h2></div>
     @if ($pendingPayments->isEmpty())
         <p class="px-5 py-4 text-sm text-slate-500">Aucune demande en attente.</p>
     @else
@@ -20,6 +20,9 @@
                         <strong class="text-night-900">{{ $payment->agency->name }}</strong> · {{ $payment->purpose->label() }} · {{ $payment->subscription->plan->name }} ({{ $payment->subscription->billing_period->label() }})
                         · <strong>{{ Money::xof($payment->amount_xof) }}</strong> · demandé le {{ Format::datetime($payment->created_at) }}
                     </p>
+                    @if (app(\App\Services\Billing\Gateways\GatewayRegistry::class)->get($payment->provider)->isOnline())
+                        <p class="mt-2 text-sm text-slate-500">Paiement en ligne ({{ ucfirst($payment->provider) }}) : l'agence n'a pas encore payé. La formule s'activera automatiquement dès que le paiement sera confirmé, sans action de votre part.</p>
+                    @else
                     <form method="POST" action="{{ route('admin.payments.confirm', $payment) }}" class="mt-3 space-y-3" data-confirm="Confirmer la réception de {{ Money::xof($payment->amount_xof) }} de {{ $payment->agency->name }} ?">
                         @csrf
                         @include('admin.subscriptions._payment-form', ['key' => 'p'.$payment->id])
@@ -27,6 +30,7 @@
                             <button type="submit" class="btn-primary btn-sm">Confirmer le paiement reçu</button>
                         </div>
                     </form>
+                    @endif
                     <form method="POST" action="{{ route('admin.payments.cancel', $payment) }}" class="mt-2" data-confirm="Annuler cette demande ?">
                         @csrf
                         <button type="submit" class="btn-ghost btn-sm">Annuler la demande</button>

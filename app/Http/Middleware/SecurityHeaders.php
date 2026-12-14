@@ -50,7 +50,14 @@ class SecurityHeaders
             "connect-src {$self}{$dev}",
             "frame-ancestors 'none'",
             "base-uri {$self}",
-            "form-action {$self}",
+            // Le bouton « Choisir » / « Payer maintenant » est un formulaire dont la réponse redirige
+            // vers la page de paiement SasPay : Chrome applique form-action à cette redirection.
+            "form-action {$self}{$this->paymentOrigins()}",
         ]);
+    }
+
+    private function paymentOrigins(): string
+    {
+        return config('billing.saspay.api_key') ? ' https://*.saspay.me' : '';
     }
 }

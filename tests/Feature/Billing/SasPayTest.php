@@ -8,6 +8,7 @@ use App\Models\Agency;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Models\User;
 use App\Services\Billing\Gateways\SasPayGateway;
 use App\Services\Billing\PlanLimits;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -97,6 +98,16 @@ class SasPayTest extends InterfaceTestCase
         $this->assertSame('SN', SasPayGateway::xofCountry(' sn '));
         $this->assertNull(SasPayGateway::phone('07 07 07 07'));
         $this->assertSame('+2250707070707', SasPayGateway::phone('+225 07-07-07-07-07'));
+    }
+
+    public function test_super_admin_has_nothing_to_confirm_for_an_online_payment(): void
+    {
+        [, $payment] = $this->pendingProPayment();
+
+        $this->actingAs(User::factory()->superAdmin()->create())->get(route('admin.subscriptions'))
+            ->assertOk()
+            ->assertSee('activera automatiquement')
+            ->assertDontSee(route('admin.payments.confirm', $payment), false);
     }
 
     public function test_clicking_choose_twice_reuses_the_same_request_and_payment_link(): void
