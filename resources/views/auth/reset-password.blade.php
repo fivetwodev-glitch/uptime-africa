@@ -1,6 +1,7 @@
 @extends('layouts.auth')
 
 @section('title', $invitation ? 'Activer mon compte' : 'Nouveau mot de passe')
+@section('robots', 'noindex, follow')
 
 @section('content')
 <h1 class="text-2xl font-bold tracking-tight text-night-900">{{ $invitation ? 'Activer mon compte' : 'Nouveau mot de passe' }}</h1>

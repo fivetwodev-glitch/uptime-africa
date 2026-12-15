@@ -1,6 +1,7 @@
 @extends('layouts.auth')
 
 @section('title', 'Mot de passe oublié')
+@section('robots', 'noindex, follow')
 
 @section('content')
 <h1 class="text-2xl font-bold tracking-tight text-night-900">Mot de passe oublié</h1>

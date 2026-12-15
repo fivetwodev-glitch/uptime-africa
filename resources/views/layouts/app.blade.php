@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('title')@yield('title') · @endif{{ config('app.name') }}</title>
+    @include('partials.seo')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full bg-white font-sans text-slate-800 antialiased">
@@ -23,6 +24,7 @@
                 class="absolute inset-x-0 top-full z-20 hidden flex-col gap-1 bg-night-900 px-4 pb-4 sm:static sm:flex sm:flex-row sm:items-center sm:gap-6 sm:p-0">
                 <li><a href="{{ route('home') }}#fonctionnalites" class="block py-2 text-sm text-slate-300 hover:text-white">Fonctionnalités</a></li>
                 <li><a href="{{ route('home') }}#agences" class="block py-2 text-sm text-slate-300 hover:text-white">Pour les agences</a></li>
+                <li><a href="{{ route('pricing') }}" class="block py-2 text-sm text-slate-300 hover:text-white">Tarifs</a></li>
                 @auth
                     <li><a href="{{ route('dashboard') }}" class="btn-primary mt-2 sm:mt-0">Mon tableau de bord</a></li>
                 @else
@@ -40,7 +42,7 @@
     <footer class="border-t border-slate-200 bg-white">
         <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:justify-between sm:px-6">
             <span>© {{ date('Y') }} Uptimaafrica</span>
-            <span>Surveillance de sites web pour l'Afrique francophone</span>
+            <span>Surveillance de sites web pour l'Afrique francophone · <a href="{{ route('pricing') }}" class="hover:text-slate-700">Tarifs</a> · <a href="{{ route('home') }}#faq" class="hover:text-slate-700">FAQ</a></span>
         </div>
     </footer>
 </div>
