@@ -1,6 +1,7 @@
 @extends('layouts.auth')
 
 @section('title', 'Créer votre agence')
+@section('description', 'Créez gratuitement votre espace agence sur Uptimaafrica et surveillez les sites web de vos clients : alertes email et WhatsApp, incidents, temps de réponse. Essai offert.')
 
 @section('content')
 <h1 class="text-2xl font-bold tracking-tight text-night-900">Créer votre agence</h1>

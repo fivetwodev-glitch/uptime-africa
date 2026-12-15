@@ -14,6 +14,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\SasPayController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SiteController;
@@ -25,6 +26,8 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
+Route::get('/tarifs', [PublicPageController::class, 'pricing'])->name('pricing');
+Route::get('/sitemap.xml', [PublicPageController::class, 'sitemap'])->name('sitemap');
 
 // Webhook de statut WhatsApp Cloud API (vérification par jeton, contenu signé par Meta).
 Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])->middleware('throttle:whatsapp-webhook');

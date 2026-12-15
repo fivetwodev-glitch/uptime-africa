@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\UptimeException;
+use App\Http\Middleware\CanonicalHost;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnsureAgencyUser;
 use App\Http\Middleware\SecurityHeaders;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestId::class);
+        $middleware->append(CanonicalHost::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [SetTenantContext::class]);
         // L'agence doit être connue AVANT la résolution des modèles dans les routes,
