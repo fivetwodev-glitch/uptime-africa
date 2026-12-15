@@ -1,8 +1,8 @@
 <?php
 
 use App\Exceptions\UptimeException;
-use App\Http\Middleware\CanonicalHost;
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\CanonicalHost;
 use App\Http\Middleware\EnsureAgencyUser;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetTenantContext;
