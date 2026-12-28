@@ -20,7 +20,7 @@ class TrustPagesTest extends TestCase
     {
         config(['uptime.publisher.name' => 'Société Test', 'uptime.publisher.phone' => null, 'uptime.support_email' => 'contact@example.com']);
 
-        $this->get('/mentions-legales')->assertSee('Société Test')->assertSee('contact@example.com')->assertDontSee('Téléphone');
+        $this->get('/mentions-legales')->assertSee('Société Test')->assertSee('un service de Société Test')->assertSee('contact@example.com')->assertDontSee('Téléphone');
     }
 
     public function test_robots_txt_follows_app_url(): void

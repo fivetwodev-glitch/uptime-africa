@@ -41,7 +41,7 @@
 
     <footer class="border-t border-slate-200 bg-white">
         <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:justify-between sm:px-6">
-            <span>© {{ date('Y') }} Uptimaafrica</span>
+            <span>© {{ date('Y') }} Uptimaafrica{{ filled(config('uptime.publisher.name')) ? ', un service de '.config('uptime.publisher.name') : '' }}</span>
             <span>Surveillance de sites web pour l'Afrique francophone · <a href="{{ route('pricing') }}" class="hover:text-slate-700">Tarifs</a> · <a href="{{ route('home') }}#faq" class="hover:text-slate-700">FAQ</a></span>
         </div>
         <div class="mx-auto flex max-w-6xl flex-wrap gap-x-4 gap-y-2 px-4 pb-6 text-sm text-slate-500 sm:px-6">
