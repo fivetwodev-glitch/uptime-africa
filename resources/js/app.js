@@ -24,6 +24,28 @@ document.addEventListener('DOMContentLoaded', () => {
         toggle.setAttribute('aria-expanded', String(open));
     });
 
+    // Accueil : bouton d'arrêt du défilement, et tracés lancés quand ils arrivent à l'écran.
+    if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.querySelectorAll('[data-motion-toggle]').forEach((button) => {
+            button.classList.remove('hidden');
+            button.addEventListener('click', () => {
+                const paused = button.closest('[data-motion]').classList.toggle('is-paused');
+                button.querySelector('span').textContent = paused ? "Relancer l'animation" : "Arrêter l'animation";
+            });
+        });
+
+        const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.remove('is-waiting');
+            observer.unobserve(entry.target);
+        }), { threshold: 0.35 });
+        document.querySelectorAll('[data-reveal]').forEach((element) => {
+            if (element.getBoundingClientRect().top < window.innerHeight) return;
+            element.classList.add('is-waiting');
+            observer.observe(element);
+        });
+    }
+
     // Confirmation avant une action destructive.
     document.querySelectorAll('form[data-confirm]').forEach((form) =>
         form.addEventListener('submit', (event) => {

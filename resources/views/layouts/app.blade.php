@@ -54,7 +54,7 @@
                 <li><a href="{{ route('privacy') }}" class="hover:text-white hover:underline">Confidentialité</a></li>
             </ul>
         </div>
-        <p class="mx-auto max-w-6xl px-4 pb-8 text-slate-400 sm:px-6">© {{ date('Y') }} Uptimaafrica{{ filled(config('uptime.publisher.name')) ? ', un service de '.config('uptime.publisher.name') : '' }}</p>
+        <p class="mx-auto max-w-6xl px-4 pb-8 text-slate-400 sm:px-6">© {{ date('Y') }} Uptimaafrica{{ filled(config('uptime.publisher.name')) ? ', un service de '.config('uptime.publisher.name') : '' }}@hasSection('footer-note')<br>@yield('footer-note')@endif</p>
     </footer>
 </div>
 </body>

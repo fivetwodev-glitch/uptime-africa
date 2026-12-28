@@ -72,19 +72,37 @@
 /* Bande de contrôles : un trait par vérification. */
 .checks { display: flex; gap: 3px; height: 1.5rem; }
 .checks i { flex: 1; border-radius: 1px; background: var(--color-emerald-500); }
-.checks i.is-down { background: var(--color-rose-600); }
 
-/* Accueil : une seule séquence au chargement, la panne puis l'alerte. L'état final est l'état par défaut. */
+/* Accueil. Sans animation, chaque élément garde son état final. */
+.wall { overflow-x: auto; scrollbar-width: none; }
+.wall-track { display: flex; width: max-content; padding: 0.25rem 1rem 0; }
+.wall-track > * { margin-right: 1.75rem; }
+.wall-copy { display: none; }
+.cycle-check { background: var(--color-rose-600) !important; }
+
 @media (prefers-reduced-motion: no-preference) {
-    .outage-check { animation: outage-check 0.35s 0.9s backwards; }
-    .outage-check + .outage-check { animation-delay: 1.7s; }
-    .outage-before { animation: outage-before 0.01s 1.8s backwards; }
-    .outage-after { animation: outage-after 0.01s 1.8s backwards; }
-    .outage-row { animation: outage-row 0.4s 1.8s backwards; }
-    .outage-alert { animation: outage-alert 0.45s 2.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+    .alert-in { animation: alert-in 0.45s 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+    .alert-in-late { animation-delay: 3s; }
+
+    .wall { overflow: hidden; }
+    .wall-track { padding-inline: 0; animation: wall 55s linear infinite; }
+    .wall-copy { display: block; }
+    .cycle-down { animation: cycle-down 12s infinite; }
+    .cycle-up { animation: cycle-up 12s infinite; }
+    .cycle-check { animation: cycle-check 12s infinite; }
+    .is-paused :is(.wall-track, .cycle-down, .cycle-up, .cycle-check) { animation-play-state: paused; }
+
+    .reveal-bar { transform-origin: left; transition: transform 0.22s calc(var(--i) * 0.22s) linear; }
+    .reveal-step { transition: opacity 0.4s calc(var(--i) * 0.22s); }
+    .reveal-line { stroke-dasharray: 1; transition: stroke-dashoffset 1.6s ease-in-out; }
+    .reveal-area { transition: opacity 0.6s 1.3s; }
+    .is-waiting .reveal-bar { transform: scaleX(0); }
+    .is-waiting .reveal-step { opacity: 0.15; }
+    .is-waiting .reveal-line { stroke-dashoffset: 1; }
+    .is-waiting .reveal-area { opacity: 0; }
 }
-@keyframes outage-check { from { background: var(--color-slate-200); transform: scaleY(0.3); } }
-@keyframes outage-before { from { opacity: 1; } }
-@keyframes outage-after { from { opacity: 0; } }
-@keyframes outage-row { from { background: #fff; } }
-@keyframes outage-alert { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+@keyframes alert-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+@keyframes wall { to { transform: translateX(-50%); } }
+@keyframes cycle-down { 0%, 25% { opacity: 0; } 27%, 75% { opacity: 1; } 77%, 100% { opacity: 0; } }
+@keyframes cycle-up { 0%, 25% { opacity: 1; } 27%, 75% { opacity: 0; } 77%, 100% { opacity: 1; } }
+@keyframes cycle-check { 0%, 25% { background: var(--color-emerald-500); } 27%, 75% { background: var(--color-rose-600); } 77%, 100% { background: var(--color-emerald-500); } }
