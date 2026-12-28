@@ -44,6 +44,12 @@
             <span>© {{ date('Y') }} Uptimaafrica</span>
             <span>Surveillance de sites web pour l'Afrique francophone · <a href="{{ route('pricing') }}" class="hover:text-slate-700">Tarifs</a> · <a href="{{ route('home') }}#faq" class="hover:text-slate-700">FAQ</a></span>
         </div>
+        <div class="mx-auto flex max-w-6xl flex-wrap gap-x-4 gap-y-2 px-4 pb-6 text-sm text-slate-500 sm:px-6">
+            <a href="{{ route('about') }}" class="hover:text-slate-700">À propos</a>
+            <a href="{{ route('contact') }}" class="hover:text-slate-700">Contact</a>
+            <a href="{{ route('legal') }}" class="hover:text-slate-700">Mentions légales</a>
+            <a href="{{ route('privacy') }}" class="hover:text-slate-700">Confidentialité</a>
+        </div>
     </footer>
 </div>
 </body>

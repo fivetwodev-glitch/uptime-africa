@@ -54,6 +54,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Anciens noms de domaine (sans www, séparés par des virgules) redirigés vers APP_URL.
+    'legacy_hosts' => array_values(array_filter(array_map(
+        fn (string $host) => strtolower(trim($host)),
+        explode(',', (string) env('APP_LEGACY_HOSTS', '')),
+    ))),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

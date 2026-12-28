@@ -1,7 +1,0 @@
-User-agent: *
-Disallow: /admin
-Disallow: /webhooks/
-Disallow: /declencheur/
-Disallow: /reinitialisation/
-
-Sitemap: https://uptimeafrica.online/sitemap.xml

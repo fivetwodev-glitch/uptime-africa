@@ -17,6 +17,6 @@
     <x-field name="password" label="Mot de passe" type="password" autocomplete="new-password" required :hint="app()->isProduction() ? '10 caractères minimum, avec majuscule, minuscule et chiffre.' : '8 caractères minimum.'"/>
     <x-field name="password_confirmation" label="Confirmer le mot de passe" type="password" autocomplete="new-password" required/>
     <button type="submit" class="btn-primary w-full py-2.5">Créer mon agence</button>
-    <p class="text-xs text-slate-500">Vous serez administrateur de l'agence et pourrez ensuite ajouter vos clients et leurs sites.</p>
+    <p class="text-xs text-slate-500">Vous serez administrateur de l'agence et pourrez ensuite ajouter vos clients et leurs sites. Vos données sont traitées selon notre <a href="{{ route('privacy') }}" class="link">politique de confidentialité</a>.</p>
 </form>
 @endsection

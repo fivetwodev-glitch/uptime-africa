@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Tarifs en FCFA · Surveillance de sites web')
-@section('description', 'Tarifs d\'Uptimaafrica (Uptime Africa) : offres de surveillance de sites web en FCFA pour freelances et agences web d\'Afrique francophone. Alertes email et WhatsApp, essai offert.')
+@section('description', 'Tarifs d\'Uptimaafrica : offres de surveillance de sites web en FCFA pour freelances et agences web d\'Afrique francophone. Alertes email et WhatsApp, essai offert.')
 
 @php
     $validatedPlans = $plans->filter->price_validated;
@@ -77,7 +77,7 @@
         @endif
         <p class="mt-10 text-sm text-slate-500">
             Paiement en FCFA, par mois ou par an. Une question sur les offres ?
-            <a href="{{ route('home') }}#faq" class="link">Consultez la FAQ</a>.
+            <a href="{{ route('home') }}#faq" class="link">Consultez la FAQ</a> ou <a href="{{ route('contact') }}" class="link">écrivez-nous</a>.
         </p>
     </div>
 </section>

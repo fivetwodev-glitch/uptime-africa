@@ -3,15 +3,15 @@
 ## Ce que fait l'application
 
 - Chaque page publique a un titre, une meta description, une URL canonique et des balises Open Graph (`resources/views/partials/seo.blade.php`).
-- Pages publiques indexables : accueil `/`, tarifs `/tarifs`, inscription `/inscription`.
+- Pages publiques indexables : accueil `/`, tarifs `/tarifs`, inscription `/inscription`, `/a-propos`, `/contact`, `/mentions-legales`, `/confidentialite`.
 - Connexion, mot de passe oublié, réinitialisation et tout l'espace connecté sont en `noindex`.
-- `/sitemap.xml` liste les pages publiques ; il est déclaré dans `public/robots.txt`.
+- `/sitemap.xml` liste les pages publiques ; il est déclaré dans `/robots.txt`.
 - Données structurées schema.org (JSON-LD) : Organization, WebSite, SoftwareApplication et FAQPage sur l'accueil ; offres en XOF sur `/tarifs` dès qu'un tarif est validé.
 - En production, `www.uptimeafrica.online` redirige en 301 vers `uptimeafrica.online` (middleware `CanonicalHost`).
 
 **Prérequis :** `APP_URL=https://uptimeafrica.online` dans le `.env` de production (sans `www`, sans `/` final). Les URL canoniques et le sitemap en dépendent.
 
-Si le nom de domaine change, mettre à jour la ligne `Sitemap:` de `public/robots.txt`.
+`/robots.txt` est généré par l'application : l'adresse du sitemap suit `APP_URL`.
 
 ## Google Search Console (à faire une fois)
 
@@ -24,8 +24,12 @@ Si le nom de domaine change, mettre à jour la ligne `Sitemap:` de `public/robot
 
 Faire de même sur Bing Webmaster Tools (https://www.bing.com/webmasters), qui peut importer la propriété depuis Search Console en un clic.
 
+## Changer de nom de domaine
+
+Voir `docs/changement-de-domaine.md`.
+
 ## Au-delà du code
 
 - Créer une fiche **Google Business Profile** (entreprise de services, zone desservie).
 - Obtenir des liens depuis des sites reconnus : annuaires de startups et du numérique ivoiriens, partenaires, articles invités, profils LinkedIn / Facebook de la marque pointant vers le site.
-- Utiliser partout le même nom de marque. Le domaine s'écrit « uptimeafrica » et la marque « Uptimaafrica » : les pages mentionnent « Uptime Africa » pour capter les deux orthographes.
+- Utiliser partout le même nom de marque. La marque est « Uptimaafrica ». Ne plus écrire « Uptime Africa » : ce nom est celui d'une autre société (UPTIME SARL, Conakry) et Google confond les deux.

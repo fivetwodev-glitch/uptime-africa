@@ -13,6 +13,16 @@ return [
     // Adresse affichée pour les demandes de changement d'offre. Vide = non affichée.
     'support_email' => env('UPTIME_SUPPORT_EMAIL'),
 
+    // Identité de l'éditeur (pages Contact et Mentions légales). Une ligne vide n'est pas affichée.
+    'publisher' => [
+        'name' => env('PUBLISHER_NAME'),
+        'legal_form' => env('PUBLISHER_LEGAL_FORM'),
+        'registration' => env('PUBLISHER_REGISTRATION'),
+        'address' => env('PUBLISHER_ADDRESS'),
+        'phone' => env('PUBLISHER_PHONE'),
+        'director' => env('PUBLISHER_DIRECTOR'),
+    ],
+
     'monitoring' => [
         // Intervalle minimal autorisé entre deux contrôles d'un même site (minutes).
         'min_interval_minutes' => (int) env('MONITOR_MIN_INTERVAL_MINUTES', 5),

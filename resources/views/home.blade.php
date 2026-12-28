@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Surveillance de sites web pour les agences en Afrique')
-@section('description', 'Uptimaafrica (Uptime Africa) surveille les sites web de vos clients 24 h/24 : disponibilité, temps de réponse, incidents et alertes email et WhatsApp. Pour les agences web de Côte d\'Ivoire, du Sénégal et d\'Afrique francophone, en FCFA.')
+@section('description', 'Uptimaafrica surveille les sites web de vos clients 24 h/24 : disponibilité, temps de réponse, incidents et alertes email et WhatsApp. Pour les agences web de Côte d\'Ivoire, du Sénégal et d\'Afrique francophone, en FCFA.')
 
 @php
     $faq = [
@@ -26,14 +26,12 @@
             '@type' => 'Organization',
             '@id' => rtrim(config('app.url'), '/').'/#organisation',
             'name' => config('app.name'),
-            'alternateName' => 'Uptime Africa',
             'url' => rtrim(config('app.url'), '/').'/',
             'areaServed' => 'Afrique francophone',
         ],
         [
             '@type' => 'WebSite',
             'name' => config('app.name'),
-            'alternateName' => 'Uptime Africa',
             'url' => rtrim(config('app.url'), '/').'/',
             'inLanguage' => 'fr',
         ],

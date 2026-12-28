@@ -27,6 +27,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
 Route::get('/tarifs', [PublicPageController::class, 'pricing'])->name('pricing');
+Route::get('/a-propos', [PublicPageController::class, 'about'])->name('about');
+Route::get('/contact', [PublicPageController::class, 'contact'])->name('contact');
+Route::get('/mentions-legales', [PublicPageController::class, 'legal'])->name('legal');
+Route::get('/confidentialite', [PublicPageController::class, 'privacy'])->name('privacy');
+Route::get('/robots.txt', [PublicPageController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [PublicPageController::class, 'sitemap'])->name('sitemap');
 
 // Webhook de statut WhatsApp Cloud API (vérification par jeton, contenu signé par Meta).

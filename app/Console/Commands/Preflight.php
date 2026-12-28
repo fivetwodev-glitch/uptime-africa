@@ -45,6 +45,7 @@ class Preflight extends Command
         $this->check(! config('app.debug'), 'APP_DEBUG = false');
         $this->check(filled(config('app.key')), 'APP_KEY défini');
         $this->check(str_starts_with((string) config('app.url'), 'https://'), 'APP_URL en https ('.config('app.url').')');
+        $this->check(filled(config('uptime.publisher.name')) && filled(config('uptime.publisher.address')), 'PUBLISHER_NAME et PUBLISHER_ADDRESS (identité affichée dans les mentions légales)', warning: true);
         $this->check(is_file(public_path('build/manifest.json')), 'Assets compilés (public/build/manifest.json)');
         foreach ([storage_path(), storage_path('logs'), storage_path('framework/sessions'), base_path('bootstrap/cache')] as $dir) {
             $this->check(is_dir($dir) && is_writable($dir), 'Dossier inscriptible : '.str_replace(base_path().'/', '', $dir));
