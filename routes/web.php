@@ -25,7 +25,7 @@ use App\Http\Controllers\WhatsAppWebhookController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', [PublicPageController::class, 'home'])->name('home');
 Route::get('/tarifs', [PublicPageController::class, 'pricing'])->name('pricing');
 Route::get('/a-propos', [PublicPageController::class, 'about'])->name('about');
 Route::get('/contact', [PublicPageController::class, 'contact'])->name('contact');

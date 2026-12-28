@@ -3,17 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\Plan;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 /** Pages publiques destinées aux moteurs de recherche. */
 class PublicPageController extends Controller
 {
+    public function home(): View
+    {
+        return view('home', ['plans' => $this->publicPlans()]);
+    }
+
     public function pricing(): View
     {
-        return view('pages.pricing', [
-            'plans' => Plan::where('is_public', true)->where('is_active', true)->ordered()->get(),
-        ]);
+        return view('pages.pricing', ['plans' => $this->publicPlans()]);
+    }
+
+    /** @return Collection<int, Plan> */
+    private function publicPlans(): Collection
+    {
+        return Plan::where('is_public', true)->where('is_active', true)->ordered()->get();
     }
 
     public function about(): View
