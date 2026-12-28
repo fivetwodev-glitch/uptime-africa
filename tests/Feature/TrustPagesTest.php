@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class TrustPagesTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_public_pages_are_displayed_and_linked_from_home(): void
     {
         $home = $this->get('/')->assertOk();
