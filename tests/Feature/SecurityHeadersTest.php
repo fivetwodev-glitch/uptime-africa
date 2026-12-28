@@ -2,14 +2,11 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class SecurityHeadersTest extends TestCase
 {
-    use RefreshDatabase;
-
     public function test_security_headers_are_present(): void
     {
         $response = $this->get('/');

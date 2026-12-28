@@ -10,7 +10,6 @@ Blade + Tailwind 4, sans framework JavaScript. Tout le JS est dans `resources/js
 | Bleu nuit (structure, menu) | `night-900` `#0a1733` |
 | Bleu électrique (actions) | `electric-500` `#2f6bff` |
 | Fond / contenu | blanc, `slate-50` |
-| Police des pages publiques | Archivo variable (`font-public`, titres : `display`), servie par le site |
 | Statuts | vert = en ligne, rouge = hors ligne, ambre = dégradé, gris = inconnu / en pause |
 | Logo | `resources/views/components/logo.blade.php` (SVG original) |
 

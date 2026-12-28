@@ -6,22 +6,11 @@
 @source '../**/*.js';
 @source '../../app/**/*.php';
 
-/* Police des pages publiques, servie par le site (la CSP interdit les polices externes). */
-@font-face {
-    font-family: 'Archivo Public';
-    font-style: normal;
-    font-display: swap;
-    font-weight: 100 900;
-    font-stretch: 62% 125%;
-    src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
-}
-
 /*
 | Identité Uptime Africa : bleu nuit (structure), bleu électrique (action), blanc (contenu).
 | Vert / ambre / rouge réservés aux statuts.
 */
 @theme {
-    --font-public: 'Archivo Public', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
     --color-night-950: #050d1f;
@@ -63,46 +52,3 @@
     & td { @apply px-4 py-3 align-middle text-slate-700; }
     & tbody tr:hover { @apply bg-electric-50/40; }
 }
-
-/* Pages publiques */
-@utility display { @apply font-extrabold text-balance; font-stretch: 112%; letter-spacing: -0.025em; line-height: 1.04; }
-@utility btn-light { @apply btn bg-white text-electric-700 hover:bg-electric-50 focus-visible:ring-white focus-visible:ring-offset-electric-600; }
-@utility btn-outline-light { @apply btn text-white ring-1 ring-white/50 ring-inset hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white; }
-
-/* Bande de contrôles : un trait par vérification. */
-.checks { display: flex; gap: 3px; height: 1.5rem; }
-.checks i { flex: 1; border-radius: 1px; background: var(--color-emerald-500); }
-
-/* Accueil. Sans animation, chaque élément garde son état final. */
-.wall { overflow-x: auto; scrollbar-width: none; }
-.wall-track { display: flex; width: max-content; padding: 0.25rem 1rem 0; }
-.wall-track > * { margin-right: 1.75rem; }
-.wall-copy { display: none; }
-.checks .cycle-check { background: var(--color-rose-600); }
-
-@media (prefers-reduced-motion: no-preference) {
-    .alert-in { animation: alert-in 0.45s 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
-    .alert-in-late { animation-delay: 3s; }
-
-    .wall { overflow: hidden; }
-    .wall-track { padding-inline: 0; animation: wall 55s linear infinite; }
-    .wall-copy { display: block; }
-    .cycle-down { animation: cycle-down 12s infinite; }
-    .cycle-up { animation: cycle-up 12s infinite; }
-    .cycle-check { animation: cycle-check 12s infinite; }
-    .is-paused :is(.wall-track, .cycle-down, .cycle-up, .cycle-check) { animation-play-state: paused; }
-
-    .reveal-bar { transform-origin: left; transition: transform 0.22s calc(var(--i) * 0.22s) linear; }
-    .reveal-step { transition: opacity 0.4s calc(var(--i) * 0.22s); }
-    .reveal-line { stroke-dasharray: 1; transition: stroke-dashoffset 1.6s ease-in-out; }
-    .reveal-area { transition: opacity 0.6s 1.3s; }
-    .is-waiting .reveal-bar { transform: scaleX(0); }
-    .is-waiting .reveal-step { opacity: 0.15; }
-    .is-waiting .reveal-line { stroke-dashoffset: 1; }
-    .is-waiting .reveal-area { opacity: 0; }
-}
-@keyframes alert-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
-@keyframes wall { to { transform: translateX(-50%); } }
-@keyframes cycle-down { 0%, 25% { opacity: 0; } 27%, 75% { opacity: 1; } 77%, 100% { opacity: 0; } }
-@keyframes cycle-up { 0%, 25% { opacity: 1; } 27%, 75% { opacity: 0; } 77%, 100% { opacity: 1; } }
-@keyframes cycle-check { 0%, 25% { background: var(--color-emerald-500); } 27%, 75% { background: var(--color-rose-600); } 77%, 100% { background: var(--color-emerald-500); } }
